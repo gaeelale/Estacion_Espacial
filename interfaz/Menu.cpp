@@ -42,6 +42,62 @@ void dibujarBoton(ALLEGRO_FONT* fuente, const char* texto,
         texto);
 }
 
+// Funcion para dibujar las barras de recursos
+void dibujarBarra(ALLEGRO_FONT* fuente,
+                  const char* nombre,
+                  float valor,
+                  int x, int y,
+                  int ancho, int alto,
+                  ALLEGRO_COLOR color)
+{
+    // Nombre del recurso
+    al_draw_text(
+        fuente,
+        al_map_rgb(255, 255, 255),
+        x, y - 15,
+        ALLEGRO_ALIGN_LEFT,
+        nombre
+    );
+
+    // Fondo de la barra
+    al_draw_filled_rounded_rectangle(
+        x, y,
+        x + ancho, y + alto,
+        5, 5,
+        al_map_rgb(65, 60, 85)
+    );
+
+    // Cantidad disponible del recurso
+    float relleno = ancho * (valor / 100.0f);
+
+    if (relleno > 0)
+    {
+        al_draw_filled_rectangle(
+            x, y,
+            x + relleno, y + alto,
+            color
+        );
+    }
+
+    // Contorno de la barra
+    al_draw_rounded_rectangle(
+        x, y,
+        x + ancho, y + alto,
+        5, 5,
+        al_map_rgb(210, 200, 230),
+        1
+    );
+
+    // Mostrar porcentaje
+    al_draw_textf(
+        fuente,
+        al_map_rgb(255, 255, 255),
+        x + ancho, y - 15,
+        ALLEGRO_ALIGN_RIGHT,
+        "%.0f%%", valor
+    );
+}
+
 int iniciarMenu()
 {
     // Inicializar Allegro
@@ -275,7 +331,14 @@ int iniciarMenu()
                             abajo,
                             izquierda,
                             derecha
+                            
         );
+
+                        // Disminuir el oxigeno durante la partida
+                        if (jugador.estaVivo())
+                        {
+                            jugador.reducirOxigeno(0.02f);
+                        }
     }
 
     al_clear_to_color(al_map_rgb(25, 24, 47));
@@ -401,6 +464,51 @@ else if (pantalla == 3)
 
     // Dibujar al jugador
     jugador.dibujar(personajes);
+
+    // Barra de salud
+dibujarBarra(
+    fuente,
+    "SALUD",
+    jugador.obtenerSalud(),
+    850, 35,
+    300, 15,
+    al_map_rgb(235, 160, 185)
+);
+
+// Barra de oxigeno
+dibujarBarra(
+    fuente,
+    "OXIGENO",
+    jugador.obtenerOxigeno(),
+    850, 75,
+    300, 15,
+    al_map_rgb(150, 205, 235)
+);
+
+// Comprobar si termino la partida
+if (!jugador.estaVivo())
+{
+    al_draw_filled_rectangle(
+        0, 100, 1200, 680,
+        al_map_rgba(0, 0, 0, 190)
+    );
+
+    al_draw_text(
+        fuente,
+        al_map_rgb(255, 170, 190),
+        600, 350,
+        ALLEGRO_ALIGN_CENTER,
+        "FIN DE LA PARTIDA"
+    );
+
+    al_draw_text(
+        fuente,
+        al_map_rgb(255, 255, 255),
+        600, 390,
+        ALLEGRO_ALIGN_CENTER,
+        "Presiona ESC para regresar"
+    );
+}
 
     // Instrucciones de movimiento
     al_draw_text(
