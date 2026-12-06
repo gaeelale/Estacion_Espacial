@@ -5,6 +5,7 @@
 #include <allegro5/allegro_image.h>
 #include "Menu.h"
 #include "Personajes.h"
+#include "Jugador.h"
 
 using namespace std;
 
@@ -121,6 +122,7 @@ int iniciarMenu()
     {
         // Crear objeto para administrar personajes
         Personajes personajes;
+        Jugador jugador;
 
         if (!personajes.cargarImagenes())
         {
@@ -205,6 +207,12 @@ int iniciarMenu()
                         if (seleccionado != -1)
                         {
                             personajeSeleccionado = seleccionado;
+
+                            jugador.iniciar(
+                                personajes.obtenerNombre(seleccionado),
+                                seleccionado
+                            );
+                            
                             pantalla = 3;
                         }
 
@@ -219,14 +227,7 @@ int iniciarMenu()
                         if (sobreBoton(mx, my, 400, 600, 400, 80))
                             pantalla = 0;
                     }
-
-                    else if (pantalla == 3)
-                    {
-                        if (sobreBoton(mx, my, 400, 600, 400, 80))
-                            pantalla = 1;
-                    }
                 }
-
                 // Regresar con ESC
                 if (evento.type == ALLEGRO_EVENT_KEY_DOWN)
                 {
@@ -246,18 +247,38 @@ int iniciarMenu()
                 // Dibujar la interfaz
                 if (evento.type == ALLEGRO_EVENT_TIMER)
                 {
-                    al_clear_to_color(al_map_rgb(25, 24, 47));
-
-                    // Estrellas del fondo
-                    for (int i = 0; i < 150; i++)
+                        // Movimiento del jugador durante la partida
+                    if (pantalla == 3)
                     {
-                        int x = (i * 137 + 19) % ANCHO;
-                        int y = (i * 73 + 13) % ALTO;
+                        ALLEGRO_KEYBOARD_STATE teclado;
 
-                        al_draw_filled_circle(
-                            x, y, i % 3 + 1,
-                            al_map_rgb(180, 175, 210));
-                    }
+                         al_get_keyboard_state(&teclado);
+
+                        bool arriba =
+                            al_key_down(&teclado, ALLEGRO_KEY_W) ||
+                            al_key_down(&teclado, ALLEGRO_KEY_UP);
+
+                         bool abajo =
+                            al_key_down(&teclado, ALLEGRO_KEY_S) ||
+                            al_key_down(&teclado, ALLEGRO_KEY_DOWN);
+
+                        bool izquierda =
+                            al_key_down(&teclado, ALLEGRO_KEY_A) ||
+                            al_key_down(&teclado, ALLEGRO_KEY_LEFT);
+
+                        bool derecha =
+                            al_key_down(&teclado, ALLEGRO_KEY_D) ||
+                            al_key_down(&teclado, ALLEGRO_KEY_RIGHT);
+
+                        jugador.mover(
+                            arriba,
+                            abajo,
+                            izquierda,
+                            derecha
+        );
+    }
+
+    al_clear_to_color(al_map_rgb(25, 24, 47));
 
                     // Menu principal
                     if (pantalla == 0)
@@ -333,36 +354,74 @@ int iniciarMenu()
                             "Ingenieria en Sistemas Computacionales");
                     }
 
-                    // Mostrar personaje seleccionado
-                    else if (pantalla == 3)
-                    {
-                        al_draw_text(
-                            fuente,
-                            al_map_rgb(220, 200, 250),
-                            600, 100,
-                            ALLEGRO_ALIGN_CENTER,
-                            "PERSONAJE SELECCIONADO");
+  // Escenario del videojuego
+else if (pantalla == 3)
+{
+    // Fondo del escenario
+    al_draw_filled_rounded_rectangle(
+        0, 100, 1200, 680,
+        15, 15,
+        al_map_rgb(45, 43, 65)
+    );
 
-                        personajes.dibujarPersonaje(
-                            personajeSeleccionado,
-                            0, 0,
-                            480, 200,
-                            240, 280);
+    // Cuadricula del piso
+    for (int x = 0; x < ANCHO; x += 80)
+    {
+        al_draw_line(
+            x, 100, x, 680,
+            al_map_rgb(65, 62, 85), 1
+        );
+    }
 
-                        string nombre =
-                            personajes.obtenerNombre(
-                                personajeSeleccionado);
+    for (int y = 100; y <= 680; y += 80)
+    {
+        al_draw_line(
+            0, y, 1200, y,
+            al_map_rgb(65, 62, 85), 1
+        );
+    }
 
-                        al_draw_text(
-                            fuente,
-                            al_map_rgb(255, 255, 255),
-                            600, 510,
-                            ALLEGRO_ALIGN_CENTER,
-                            nombre.c_str());
-                    }
+    // Titulo del escenario
+    al_draw_text(
+        fuente,
+        al_map_rgb(220, 200, 250),
+        600, 25,
+        ALLEGRO_ALIGN_CENTER,
+        "ESTACION ESPACIAL"
+    );
+
+    // Nombre del personaje
+    al_draw_text(
+        fuente,
+        al_map_rgb(255, 255, 255),
+        30, 60,
+        ALLEGRO_ALIGN_LEFT,
+        jugador.obtenerNombre().c_str()
+    );
+
+    // Dibujar al jugador
+    jugador.dibujar(personajes);
+
+    // Instrucciones de movimiento
+    al_draw_text(
+        fuente,
+        al_map_rgb(200, 200, 230),
+        600, 710,
+        ALLEGRO_ALIGN_CENTER,
+        "WASD o FLECHAS para moverte"
+    );
+
+    al_draw_text(
+        fuente,
+        al_map_rgb(200, 200, 230),
+        600, 735,
+        ALLEGRO_ALIGN_CENTER,
+        "ESC para regresar"
+    );
+}
 
                     // Boton regresar
-                    if (pantalla != 0)
+                    if (pantalla == 1 || pantalla == 2)
                     {
                         dibujarBoton(
                             fuente, "REGRESAR",
