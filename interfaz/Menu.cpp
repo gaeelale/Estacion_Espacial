@@ -6,6 +6,7 @@
 #include "Menu.h"
 #include "Personajes.h"
 #include "Jugador.h"
+#include "PanelMisiones.h"
 
 using namespace std;
 
@@ -179,6 +180,9 @@ int iniciarMenu()
         // Crear objeto para administrar personajes
         Personajes personajes;
         Jugador jugador;
+        PanelMisiones panelMisiones;
+        vector<Mision> misiones;
+        Monticulo emergencias;
 
         if (!personajes.cargarImagenes())
         {
@@ -269,6 +273,18 @@ int iniciarMenu()
                                 seleccionado
                             );
                             
+                            // Nueva partida: seleccionar tres misiones sin repetir.
+                            misiones = generarMisionesAleatorias();
+                            emergencias.limpiar();
+                            for (const Mision& mision : misiones)
+                            {
+                                emergencias.insertar(Emergencia(
+                                    mision.obtenerId(), mision.obtenerNombre(),
+                                    mision.obtenerPrioridad()));
+                            }
+                            if (panelMisiones.estaVisible())
+                                panelMisiones.alternar();
+
                             pantalla = 3;
                         }
 
@@ -287,13 +303,23 @@ int iniciarMenu()
                 // Regresar con ESC
                 if (evento.type == ALLEGRO_EVENT_KEY_DOWN)
                 {
-                    if (evento.keyboard.keycode == ALLEGRO_KEY_ESCAPE)
+                    if (evento.keyboard.keycode == ALLEGRO_KEY_M &&
+                        pantalla == 3 && jugador.estaVivo())
+                    {
+                        panelMisiones.alternar();
+                    }
+                    else if (evento.keyboard.keycode == ALLEGRO_KEY_ESCAPE)
                     {
                         if (pantalla == 0)
                             ejecutando = false;
 
                         else if (pantalla == 3)
-                            pantalla = 1;
+                        {
+                            if (panelMisiones.estaVisible())
+                                panelMisiones.alternar();
+                            else
+                                pantalla = 1;
+                        }
 
                         else
                             pantalla = 0;
@@ -304,7 +330,7 @@ int iniciarMenu()
                 if (evento.type == ALLEGRO_EVENT_TIMER)
                 {
                         // Movimiento del jugador durante la partida
-                    if (pantalla == 3)
+                    if (pantalla == 3 && !panelMisiones.estaVisible())
                     {
                         ALLEGRO_KEYBOARD_STATE teclado;
 
@@ -524,7 +550,7 @@ if (!jugador.estaVivo())
         al_map_rgb(200, 200, 230),
         600, 735,
         ALLEGRO_ALIGN_CENTER,
-        "ESC para regresar"
+        "M: Misiones | ESC: Regresar"
     );
 }
 
@@ -543,6 +569,11 @@ if (!jugador.estaVivo())
                         600, 760,
                         ALLEGRO_ALIGN_CENTER,
                         "Version 0.2");
+
+                    // Dibujar el panel encima del escenario.
+                    if (pantalla == 3 && jugador.estaVivo())
+                        panelMisiones.dibujar(fuente, misiones, emergencias,
+                                             ANCHO, ALTO);
 
                     al_flip_display();
                 }
