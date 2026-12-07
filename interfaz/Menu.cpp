@@ -7,6 +7,8 @@
 #include "Personajes.h"
 #include "Jugador.h"
 #include "PanelMisiones.h"
+#include "ObjetosEscenario.h"
+#include "InventarioVisual.h"
 
 using namespace std;
 
@@ -22,7 +24,7 @@ bool sobreBoton(int mx, int my, int x, int y, int w, int h)
 }
 
 // Dibujar un boton
-void dibujarBoton(ALLEGRO_FONT* fuente, const char* texto,
+void dibujarBoton(ALLEGRO_FONT *fuente, const char *texto,
                   int x, int y, int w, int h,
                   ALLEGRO_COLOR color)
 {
@@ -44,8 +46,8 @@ void dibujarBoton(ALLEGRO_FONT* fuente, const char* texto,
 }
 
 // Funcion para dibujar las barras de recursos
-void dibujarBarra(ALLEGRO_FONT* fuente,
-                  const char* nombre,
+void dibujarBarra(ALLEGRO_FONT *fuente,
+                  const char *nombre,
                   float valor,
                   int x, int y,
                   int ancho, int alto,
@@ -57,16 +59,14 @@ void dibujarBarra(ALLEGRO_FONT* fuente,
         al_map_rgb(255, 255, 255),
         x, y - 15,
         ALLEGRO_ALIGN_LEFT,
-        nombre
-    );
+        nombre);
 
     // Fondo de la barra
     al_draw_filled_rounded_rectangle(
         x, y,
         x + ancho, y + alto,
         5, 5,
-        al_map_rgb(65, 60, 85)
-    );
+        al_map_rgb(65, 60, 85));
 
     // Cantidad disponible del recurso
     float relleno = ancho * (valor / 100.0f);
@@ -76,8 +76,7 @@ void dibujarBarra(ALLEGRO_FONT* fuente,
         al_draw_filled_rectangle(
             x, y,
             x + relleno, y + alto,
-            color
-        );
+            color);
     }
 
     // Contorno de la barra
@@ -86,8 +85,7 @@ void dibujarBarra(ALLEGRO_FONT* fuente,
         x + ancho, y + alto,
         5, 5,
         al_map_rgb(210, 200, 230),
-        1
-    );
+        1);
 
     // Mostrar porcentaje
     al_draw_textf(
@@ -95,8 +93,7 @@ void dibujarBarra(ALLEGRO_FONT* fuente,
         al_map_rgb(255, 255, 255),
         x + ancho, y - 15,
         ALLEGRO_ALIGN_RIGHT,
-        "%.0f%%", valor
-    );
+        "%.0f%%", valor);
 }
 
 int iniciarMenu()
@@ -135,7 +132,7 @@ int iniciarMenu()
         return -1;
     }
 
-    ALLEGRO_DISPLAY* ventana =
+    ALLEGRO_DISPLAY *ventana =
         al_create_display(ANCHO, ALTO);
 
     if (!ventana)
@@ -147,12 +144,12 @@ int iniciarMenu()
     al_set_window_title(
         ventana, "Estacion Espacial en Crisis");
 
-    ALLEGRO_FONT* fuente = al_create_builtin_font();
+    ALLEGRO_FONT *fuente = al_create_builtin_font();
 
-    ALLEGRO_EVENT_QUEUE* cola =
+    ALLEGRO_EVENT_QUEUE *cola =
         al_create_event_queue();
 
-    ALLEGRO_TIMER* timer =
+    ALLEGRO_TIMER *timer =
         al_create_timer(1.0 / 60.0);
 
     // Comprobar los recursos
@@ -177,12 +174,14 @@ int iniciarMenu()
     int resultado = 0;
 
     {
-        // Crear objeto para administrar personajes
+        // Crear los objetos principales del videojuego
         Personajes personajes;
+        ObjetosEscenario objetosEscenario;
         Jugador jugador;
         PanelMisiones panelMisiones;
         vector<Mision> misiones;
         Monticulo emergencias;
+        InventarioVisual inventarioVisual;
 
         if (!personajes.cargarImagenes())
         {
@@ -208,13 +207,25 @@ int iniciarMenu()
             // 0 = Menu principal
             // 1 = Seleccion de personajes
             // 2 = Creditos
-            // 3 = Vista del personaje seleccionado
+            // 3 = Escenario del videojuego
             int pantalla = 0;
 
             int personajeSeleccionado = -1;
 
             int mx = 0;
             int my = 0;
+
+            // Cargar las imagenes de los objetos
+            if (!objetosEscenario.cargar())
+            {
+                cout << "Error al cargar los objetos" << endl;
+            }
+
+            // Cargar las imagenes del inventario
+            if (!inventarioVisual.cargar())
+            {
+                cout << "Error al cargar inventario visual" << endl;
+            }
 
             al_start_timer(timer);
 
@@ -237,8 +248,7 @@ int iniciarMenu()
                 }
 
                 // Detectar clic izquierdo
-                if (evento.type == ALLEGRO_EVENT_MOUSE_BUTTON_DOWN
-                    && evento.mouse.button == 1)
+                if (evento.type == ALLEGRO_EVENT_MOUSE_BUTTON_DOWN && evento.mouse.button == 1)
                 {
                     mx = evento.mouse.x;
                     my = evento.mouse.y;
@@ -247,15 +257,21 @@ int iniciarMenu()
                     {
                         // Boton Jugar
                         if (sobreBoton(mx, my, 400, 300, 400, 80))
+                        {
                             pantalla = 1;
+                        }
 
                         // Boton Creditos
                         else if (sobreBoton(mx, my, 400, 420, 400, 80))
+                        {
                             pantalla = 2;
+                        }
 
                         // Boton Salir
                         else if (sobreBoton(mx, my, 400, 540, 400, 80))
+                        {
                             ejecutando = false;
+                        }
                     }
 
                     else if (pantalla == 1)
@@ -270,13 +286,12 @@ int iniciarMenu()
 
                             jugador.iniciar(
                                 personajes.obtenerNombre(seleccionado),
-                                seleccionado
-                            );
-                            
+                                seleccionado);
+
                             // Nueva partida: seleccionar tres misiones sin repetir.
                             misiones = generarMisionesAleatorias();
                             emergencias.limpiar();
-                            for (const Mision& mision : misiones)
+                            for (const Mision &mision : misiones)
                             {
                                 emergencias.insertar(Emergencia(
                                     mision.obtenerId(), mision.obtenerNombre(),
@@ -284,6 +299,10 @@ int iniciarMenu()
                             }
                             if (panelMisiones.estaVisible())
                                 panelMisiones.alternar();
+
+                            objetosEscenario.reiniciar();
+
+                            inventarioVisual.seleccionar(0);
 
                             pantalla = 3;
                         }
@@ -297,9 +316,68 @@ int iniciarMenu()
                     else if (pantalla == 2)
                     {
                         if (sobreBoton(mx, my, 400, 600, 400, 80))
+                        {
                             pantalla = 0;
+                        }
                     }
                 }
+
+                // Recoger objetos con la tecla E
+                if (evento.type == ALLEGRO_EVENT_KEY_DOWN &&
+                    pantalla == 3 && jugador.estaVivo() &&
+                    !panelMisiones.estaVisible() &&
+                    evento.keyboard.keycode == ALLEGRO_KEY_E)
+                {
+                    cout << "Tecla E presionada" << endl;
+
+                    if (objetosEscenario.recoger(jugador))
+                    {
+                        cout << "Objeto guardado en inventario" << endl;
+                    }
+                    else
+                    {
+                        cout << "No se pudo recoger el objeto" << endl;
+                    }
+                }
+
+                // Seleccionar y utilizar objetos del inventario
+                if (evento.type == ALLEGRO_EVENT_KEY_DOWN &&
+                    pantalla == 3 && jugador.estaVivo() &&
+                    !panelMisiones.estaVisible())
+                {
+                    int tecla = evento.keyboard.keycode;
+
+                    // Seleccionar una casilla del 1 al 5
+                    if (tecla >= ALLEGRO_KEY_1 &&
+                        tecla <= ALLEGRO_KEY_5)
+                    {
+                        inventarioVisual.seleccionar(
+                            tecla - ALLEGRO_KEY_1);
+                    }
+
+                    // Utilizar objeto con la tecla F
+                    if (tecla == ALLEGRO_KEY_F)
+                    {
+                        int posicion =
+                            inventarioVisual.obtenerSeleccionado();
+
+                        Inventario &inventario =
+                            jugador.obtenerInventario();
+
+                        if (posicion < inventario.obtenerCantidad())
+                        {
+                            Objeto *objeto =
+                                inventario.obtenerObjeto(posicion);
+
+                            if (objeto != nullptr)
+                            {
+                                jugador.utilizarObjeto(
+                                    objeto->obtenerIdentificador());
+                            }
+                        }
+                    }
+                }
+
                 // Regresar con ESC
                 if (evento.type == ALLEGRO_EVENT_KEY_DOWN)
                 {
@@ -311,8 +389,9 @@ int iniciarMenu()
                     else if (evento.keyboard.keycode == ALLEGRO_KEY_ESCAPE)
                     {
                         if (pantalla == 0)
+                        {
                             ejecutando = false;
-
+                        }
                         else if (pantalla == 3)
                         {
                             if (panelMisiones.estaVisible())
@@ -322,25 +401,27 @@ int iniciarMenu()
                         }
 
                         else
+                        {
                             pantalla = 0;
+                        }
                     }
                 }
 
                 // Dibujar la interfaz
                 if (evento.type == ALLEGRO_EVENT_TIMER)
                 {
-                        // Movimiento del jugador durante la partida
+                    // Movimiento del jugador durante la partida
                     if (pantalla == 3 && !panelMisiones.estaVisible())
                     {
                         ALLEGRO_KEYBOARD_STATE teclado;
 
-                         al_get_keyboard_state(&teclado);
+                        al_get_keyboard_state(&teclado);
 
                         bool arriba =
                             al_key_down(&teclado, ALLEGRO_KEY_W) ||
                             al_key_down(&teclado, ALLEGRO_KEY_UP);
 
-                         bool abajo =
+                        bool abajo =
                             al_key_down(&teclado, ALLEGRO_KEY_S) ||
                             al_key_down(&teclado, ALLEGRO_KEY_DOWN);
 
@@ -356,18 +437,16 @@ int iniciarMenu()
                             arriba,
                             abajo,
                             izquierda,
-                            derecha
-                            
-        );
+                            derecha);
 
                         // Disminuir el oxigeno durante la partida
                         if (jugador.estaVivo())
                         {
-                            jugador.reducirOxigeno(0.02f);
+                            jugador.reducirOxigeno(0.00005556f);
                         }
-    }
+                    }
 
-    al_clear_to_color(al_map_rgb(25, 24, 47));
+                    al_clear_to_color(al_map_rgb(25, 24, 47));
 
                     // Menu principal
                     if (pantalla == 0)
@@ -428,131 +507,127 @@ int iniciarMenu()
                     else if (pantalla == 2)
                     {
                         al_draw_text(
-                            fuente, al_map_rgb(255, 255, 255),
-                            600, 200, ALLEGRO_ALIGN_CENTER,
+                            fuente,
+                            al_map_rgb(255, 255, 255),
+                            600, 200,
+                            ALLEGRO_ALIGN_CENTER,
                             "CREDITOS");
 
                         al_draw_text(
-                            fuente, al_map_rgb(200, 200, 230),
-                            600, 300, ALLEGRO_ALIGN_CENTER,
+                            fuente,
+                            al_map_rgb(200, 200, 230),
+                            600, 300,
+                            ALLEGRO_ALIGN_CENTER,
                             "Proyecto Final - Estructuras de Datos II");
 
                         al_draw_text(
-                            fuente, al_map_rgb(200, 200, 230),
-                            600, 350, ALLEGRO_ALIGN_CENTER,
+                            fuente,
+                            al_map_rgb(200, 200, 230),
+                            600, 350,
+                            ALLEGRO_ALIGN_CENTER,
                             "Ingenieria en Sistemas Computacionales");
                     }
 
-  // Escenario del videojuego
-else if (pantalla == 3)
-{
-    // Fondo del escenario
-    al_draw_filled_rounded_rectangle(
-        0, 100, 1200, 680,
-        15, 15,
-        al_map_rgb(45, 43, 65)
-    );
+                    // Escenario del videojuego
+                    else if (pantalla == 3)
+                    {
+                        // Fondo del escenario
+                        al_draw_filled_rounded_rectangle(
+                            0, 100, 1200, 680,
+                            15, 15,
+                            al_map_rgb(45, 43, 65));
 
-    // Cuadricula del piso
-    for (int x = 0; x < ANCHO; x += 80)
-    {
-        al_draw_line(
-            x, 100, x, 680,
-            al_map_rgb(65, 62, 85), 1
-        );
-    }
+                        // Cuadricula vertical del piso
+                        for (int x = 0; x < ANCHO; x += 80)
+                        {
+                            al_draw_line(
+                                x, 100, x, 680,
+                                al_map_rgb(65, 62, 85), 1);
+                        }
 
-    for (int y = 100; y <= 680; y += 80)
-    {
-        al_draw_line(
-            0, y, 1200, y,
-            al_map_rgb(65, 62, 85), 1
-        );
-    }
+                        // Cuadricula horizontal del piso
+                        for (int y = 100; y <= 680; y += 80)
+                        {
+                            al_draw_line(
+                                0, y, 1200, y,
+                                al_map_rgb(65, 62, 85), 1);
+                        }
 
-    // Titulo del escenario
-    al_draw_text(
-        fuente,
-        al_map_rgb(220, 200, 250),
-        600, 25,
-        ALLEGRO_ALIGN_CENTER,
-        "ESTACION ESPACIAL"
-    );
+                        // Titulo del escenario
+                        al_draw_text(
+                            fuente,
+                            al_map_rgb(220, 200, 250),
+                            600, 25,
+                            ALLEGRO_ALIGN_CENTER,
+                            "ESTACION ESPACIAL");
 
-    // Nombre del personaje
-    al_draw_text(
-        fuente,
-        al_map_rgb(255, 255, 255),
-        30, 60,
-        ALLEGRO_ALIGN_LEFT,
-        jugador.obtenerNombre().c_str()
-    );
+                        // Nombre del personaje
+                        al_draw_text(
+                            fuente,
+                            al_map_rgb(255, 255, 255),
+                            30, 60,
+                            ALLEGRO_ALIGN_LEFT,
+                            jugador.obtenerNombre().c_str());
 
-    // Dibujar al jugador
-    jugador.dibujar(personajes);
+                        // Dibujar los objetos del escenario
+                        objetosEscenario.dibujar();
 
-    // Barra de salud
-dibujarBarra(
-    fuente,
-    "SALUD",
-    jugador.obtenerSalud(),
-    850, 35,
-    300, 15,
-    al_map_rgb(235, 160, 185)
-);
+                        // Dibujar al jugador
+                        jugador.dibujar(personajes);
 
-// Barra de oxigeno
-dibujarBarra(
-    fuente,
-    "OXIGENO",
-    jugador.obtenerOxigeno(),
-    850, 75,
-    300, 15,
-    al_map_rgb(150, 205, 235)
-);
+                        // Barra de salud
+                        dibujarBarra(
+                            fuente,
+                            "SALUD",
+                            jugador.obtenerSalud(),
+                            850, 35,
+                            300, 15,
+                            al_map_rgb(235, 160, 185));
 
-// Comprobar si termino la partida
-if (!jugador.estaVivo())
-{
-    al_draw_filled_rectangle(
-        0, 100, 1200, 680,
-        al_map_rgba(0, 0, 0, 190)
-    );
+                        // Barra de oxigeno
+                        dibujarBarra(
+                            fuente,
+                            "OXIGENO",
+                            jugador.obtenerOxigeno(),
+                            850, 75,
+                            300, 15,
+                            al_map_rgb(150, 205, 235));
 
-    al_draw_text(
-        fuente,
-        al_map_rgb(255, 170, 190),
-        600, 350,
-        ALLEGRO_ALIGN_CENTER,
-        "FIN DE LA PARTIDA"
-    );
+                        // Comprobar si termino la partida
+                        if (!jugador.estaVivo())
+                        {
+                            al_draw_filled_rectangle(
+                                0, 100, 1200, 680,
+                                al_map_rgba(0, 0, 0, 190));
 
-    al_draw_text(
-        fuente,
-        al_map_rgb(255, 255, 255),
-        600, 390,
-        ALLEGRO_ALIGN_CENTER,
-        "Presiona ESC para regresar"
-    );
-}
+                            al_draw_text(
+                                fuente,
+                                al_map_rgb(255, 170, 190),
+                                600, 350,
+                                ALLEGRO_ALIGN_CENTER,
+                                "FIN DE LA PARTIDA");
 
-    // Instrucciones de movimiento
-    al_draw_text(
-        fuente,
-        al_map_rgb(200, 200, 230),
-        600, 710,
-        ALLEGRO_ALIGN_CENTER,
-        "WASD o FLECHAS para moverte"
-    );
+                            al_draw_text(
+                                fuente,
+                                al_map_rgb(255, 255, 255),
+                                600, 390,
+                                ALLEGRO_ALIGN_CENTER,
+                                "Presiona ESC para regresar");
+                        }
 
-    al_draw_text(
-        fuente,
-        al_map_rgb(200, 200, 230),
-        600, 735,
-        ALLEGRO_ALIGN_CENTER,
-        "M: Misiones | ESC: Regresar"
-    );
-}
+                        // Dibujar el inventario visual
+                        inventarioVisual.dibujar(
+                            jugador.obtenerInventario(),
+                            fuente);
+
+                        // Instrucciones del videojuego
+                        al_draw_text(
+                            fuente,
+                            al_map_rgb(200, 200, 230),
+                            600, 780,
+                            ALLEGRO_ALIGN_CENTER,
+                            "WASD/Flechas: Mover | E: Recoger | 1-5: Seleccionar | F: Usar | M: Misiones | ESC: Regresar");
+                    }
 
                     // Boton regresar
                     if (pantalla == 1 || pantalla == 2)
@@ -563,17 +638,21 @@ if (!jugador.estaVivo())
                             al_map_rgb(195, 175, 230));
                     }
 
-                    al_draw_text(
-                        fuente,
-                        al_map_rgb(170, 165, 195),
-                        600, 760,
-                        ALLEGRO_ALIGN_CENTER,
-                        "Version 0.2");
+                    // Mostrar version fuera de la partida
+                    if (pantalla != 3)
+                    {
+                        al_draw_text(
+                            fuente,
+                            al_map_rgb(170, 165, 195),
+                            600, 760,
+                            ALLEGRO_ALIGN_CENTER,
+                            "Version 0.2");
+                    }
 
                     // Dibujar el panel encima del escenario.
                     if (pantalla == 3 && jugador.estaVivo())
                         panelMisiones.dibujar(fuente, misiones, emergencias,
-                                             ANCHO, ALTO);
+                                              ANCHO, ALTO);
 
                     al_flip_display();
                 }
@@ -582,10 +661,10 @@ if (!jugador.estaVivo())
             al_stop_timer(timer);
         }
 
-        // El destructor de Personajes libera las imagenes
+        // Los destructores liberan sus recursos
     }
 
-    // Liberar recursos
+    // Liberar recursos de Allegro
     al_destroy_font(fuente);
     al_destroy_timer(timer);
     al_destroy_event_queue(cola);

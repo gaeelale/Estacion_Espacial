@@ -3,6 +3,7 @@
 
 #include <string>
 #include "Personajes.h"
+#include "Inventario.h"
 
 using namespace std;
 
@@ -19,6 +20,7 @@ private:
 
     float salud;         // Salud del jugador
     float oxigeno;       // Oxigeno disponible
+    Inventario inventario; // Inventario del jugador
 
     int direccion;       // Direccion del personaje
     int fotograma;       // Imagen de la animacion
@@ -56,6 +58,10 @@ public:
     float obtenerOxigeno() const;
 
     bool estaVivo() const;
+    // Administracion del inventario
+    bool recogerObjeto(Objeto* objeto);
+    bool utilizarObjeto(int identificador);
+    Inventario& obtenerInventario();
 };
 
 #endif

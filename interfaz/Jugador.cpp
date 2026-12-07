@@ -26,6 +26,7 @@ Jugador::Jugador()
 // Inicializar al jugador
 void Jugador::iniciar(string nombre, int personaje)
 {
+    inventario.limpiar();
     this->nombre = nombre;
     this->personaje = personaje;
 
@@ -190,4 +191,38 @@ float Jugador::obtenerOxigeno() const
 bool Jugador::estaVivo() const
 {
     return salud > 0 && oxigeno > 0;
+}
+
+// Recoger un objeto y guardarlo en el inventario
+bool Jugador::recogerObjeto(Objeto* objeto)
+{
+    return inventario.agregar(objeto);
+}
+
+// Utilizar un objeto del inventario
+bool Jugador::utilizarObjeto(int identificador)
+{
+    // Buscar el objeto
+    Objeto* objeto = inventario.buscar(identificador);
+
+    // Comprobar si existe
+    if (objeto == nullptr)
+        return false;
+
+    // Utilizar el objeto mediante polimorfismo
+    if (objeto->usar(*this))
+    {
+        // Eliminar el objeto utilizado correctamente
+        inventario.eliminar(identificador);
+
+        return true;
+    }
+
+    return false;
+}
+
+// Obtener el inventario del jugador
+Inventario& Jugador::obtenerInventario()
+{
+    return inventario;
 }
