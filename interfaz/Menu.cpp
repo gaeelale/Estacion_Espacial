@@ -14,6 +14,7 @@
 #include "ObjetosEscenario.h"
 #include "InventarioVisual.h"
 #include "../logica/Alien.h"
+#include "../mapa/mapa.h"
 #include <random>
 #include <cstdlib>
 #include <ctime>
@@ -199,6 +200,9 @@ int iniciarMenu()
         // OBJETOS PRINCIPALES
         Personajes personajes;
         ObjetosEscenario objetosEscenario;
+
+        Mapa mapa;
+
         Jugador jugador;
         PanelMisiones panelMisiones;
 
@@ -280,6 +284,14 @@ int iniciarMenu()
 
             int mx = 0;
             int my = 0;
+
+            // Cargar mapa
+            if (!mapa.cargar("mapa/nave-espacial.png",
+                             "mapa/nave-espacial.tmx",
+                             ANCHO, ALTO))
+            {
+                cout << "Error al cargar el mapa!" << endl;
+            }
 
             // Cargar objetos del escenario
             if (!objetosEscenario.cargar())
@@ -793,7 +805,7 @@ int iniciarMenu()
                             ALLEGRO_ALIGN_CENTER,
                             "Ingenieria en Sistemas Computacionales");
                     }
-
+ 
                     // ESCENARIO DEL VIDEOJUEGO
                     else if (pantalla == 3)
                     {
