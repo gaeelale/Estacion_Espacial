@@ -12,18 +12,15 @@
 
 using namespace std;
 
-// Dimensiones de la ventana
 const int ANCHO = 1200;
 const int ALTO = 800;
 
-// Detectar si el mouse esta sobre un boton
 bool sobreBoton(int mx, int my, int x, int y, int w, int h)
 {
     return mx >= x && mx <= x + w &&
            my >= y && my <= y + h;
 }
 
-// Dibujar un boton
 void dibujarBoton(ALLEGRO_FONT *fuente, const char *texto,
                   int x, int y, int w, int h,
                   ALLEGRO_COLOR color)
@@ -45,7 +42,6 @@ void dibujarBoton(ALLEGRO_FONT *fuente, const char *texto,
         texto);
 }
 
-// Funcion para dibujar las barras de recursos
 void dibujarBarra(ALLEGRO_FONT *fuente,
                   const char *nombre,
                   float valor,
@@ -53,7 +49,7 @@ void dibujarBarra(ALLEGRO_FONT *fuente,
                   int ancho, int alto,
                   ALLEGRO_COLOR color)
 {
-    // Nombre del recurso
+
     al_draw_text(
         fuente,
         al_map_rgb(255, 255, 255),
@@ -61,14 +57,13 @@ void dibujarBarra(ALLEGRO_FONT *fuente,
         ALLEGRO_ALIGN_LEFT,
         nombre);
 
-    // Fondo de la barra
+
     al_draw_filled_rounded_rectangle(
         x, y,
         x + ancho, y + alto,
         5, 5,
         al_map_rgb(65, 60, 85));
 
-    // Cantidad disponible del recurso
     float relleno = ancho * (valor / 100.0f);
 
     if (relleno > 0)
@@ -79,7 +74,6 @@ void dibujarBarra(ALLEGRO_FONT *fuente,
             color);
     }
 
-    // Contorno de la barra
     al_draw_rounded_rectangle(
         x, y,
         x + ancho, y + alto,
@@ -87,7 +81,6 @@ void dibujarBarra(ALLEGRO_FONT *fuente,
         al_map_rgb(210, 200, 230),
         1);
 
-    // Mostrar porcentaje
     al_draw_textf(
         fuente,
         al_map_rgb(255, 255, 255),
@@ -98,7 +91,7 @@ void dibujarBarra(ALLEGRO_FONT *fuente,
 
 int iniciarMenu()
 {
-    // Inicializar Allegro
+
     if (!al_init())
     {
         cout << "Error al inicializar Allegro" << endl;
@@ -125,7 +118,6 @@ int iniciarMenu()
 
     al_init_font_addon();
 
-    // Inicializar complemento de imagenes
     if (!al_init_image_addon())
     {
         cout << "Error al inicializar imagenes" << endl;
@@ -152,7 +144,6 @@ int iniciarMenu()
     ALLEGRO_TIMER *timer =
         al_create_timer(1.0 / 60.0);
 
-    // Comprobar los recursos
     if (!fuente || !cola || !timer)
     {
         cout << "Error al crear los recursos" << endl;
@@ -174,7 +165,6 @@ int iniciarMenu()
     int resultado = 0;
 
     {
-        // Crear los objetos principales del videojuego
         Personajes personajes;
         ObjetosEscenario objetosEscenario;
         Jugador jugador;
@@ -215,13 +205,11 @@ int iniciarMenu()
             int mx = 0;
             int my = 0;
 
-            // Cargar las imagenes de los objetos
             if (!objetosEscenario.cargar())
             {
                 cout << "Error al cargar los objetos" << endl;
             }
 
-            // Cargar las imagenes del inventario
             if (!inventarioVisual.cargar())
             {
                 cout << "Error al cargar inventario visual" << endl;
@@ -234,20 +222,17 @@ int iniciarMenu()
                 ALLEGRO_EVENT evento;
                 al_wait_for_event(cola, &evento);
 
-                // Cerrar ventana
                 if (evento.type == ALLEGRO_EVENT_DISPLAY_CLOSE)
                 {
                     ejecutando = false;
                 }
 
-                // Obtener posicion del mouse
                 if (evento.type == ALLEGRO_EVENT_MOUSE_AXES)
                 {
                     mx = evento.mouse.x;
                     my = evento.mouse.y;
                 }
 
-                // Detectar clic izquierdo
                 if (evento.type == ALLEGRO_EVENT_MOUSE_BUTTON_DOWN && evento.mouse.button == 1)
                 {
                     mx = evento.mouse.x;
@@ -255,19 +240,16 @@ int iniciarMenu()
 
                     if (pantalla == 0)
                     {
-                        // Boton Jugar
                         if (sobreBoton(mx, my, 400, 300, 400, 80))
                         {
                             pantalla = 1;
                         }
 
-                        // Boton Creditos
                         else if (sobreBoton(mx, my, 400, 420, 400, 80))
                         {
                             pantalla = 2;
                         }
 
-                        // Boton Salir
                         else if (sobreBoton(mx, my, 400, 540, 400, 80))
                         {
                             ejecutando = false;
@@ -276,7 +258,6 @@ int iniciarMenu()
 
                     else if (pantalla == 1)
                     {
-                        // Seleccionar personaje
                         int seleccionado =
                             personajes.seleccionar(mx, my);
 
@@ -288,7 +269,6 @@ int iniciarMenu()
                                 personajes.obtenerNombre(seleccionado),
                                 seleccionado);
 
-                            // Nueva partida: seleccionar tres misiones sin repetir.
                             misiones = generarMisionesAleatorias();
                             emergencias.limpiar();
                             for (const Mision &mision : misiones)
@@ -322,7 +302,7 @@ int iniciarMenu()
                     }
                 }
 
-                // Recoger objetos con la tecla E
+
                 if (evento.type == ALLEGRO_EVENT_KEY_DOWN &&
                     pantalla == 3 && jugador.estaVivo() &&
                     !panelMisiones.estaVisible() &&
@@ -340,14 +320,12 @@ int iniciarMenu()
                     }
                 }
 
-                // Seleccionar y utilizar objetos del inventario
                 if (evento.type == ALLEGRO_EVENT_KEY_DOWN &&
                     pantalla == 3 && jugador.estaVivo() &&
                     !panelMisiones.estaVisible())
                 {
                     int tecla = evento.keyboard.keycode;
 
-                    // Seleccionar una casilla del 1 al 5
                     if (tecla >= ALLEGRO_KEY_1 &&
                         tecla <= ALLEGRO_KEY_5)
                     {
@@ -355,30 +333,35 @@ int iniciarMenu()
                             tecla - ALLEGRO_KEY_1);
                     }
 
-                    // Utilizar objeto con la tecla F
-                    if (tecla == ALLEGRO_KEY_F)
-                    {
-                        int posicion =
-                            inventarioVisual.obtenerSeleccionado();
-
-                        Inventario &inventario =
-                            jugador.obtenerInventario();
-
-                        if (posicion < inventario.obtenerCantidad())
-                        {
-                            Objeto *objeto =
-                                inventario.obtenerObjeto(posicion);
-
-                            if (objeto != nullptr)
-                            {
-                                jugador.utilizarObjeto(
-                                    objeto->obtenerIdentificador());
-                            }
-                        }
-                    }
+                if (tecla == ALLEGRO_KEY_Q)
+                {
+                inventarioVisual.seleccionar(
+                inventarioVisual.obtenerSeleccionado() - 1);
                 }
 
-                // Regresar con ESC
+                if (tecla == ALLEGRO_KEY_R)
+                {
+                inventarioVisual.seleccionar(
+                inventarioVisual.obtenerSeleccionado() + 1);
+                }
+
+                //Utilizar objeto con la tecla F
+                if (tecla == ALLEGRO_KEY_F)
+                {
+                    Inventario &inventario =
+                    jugador.obtenerInventario();
+
+                    Objeto *objeto =
+                    inventarioVisual.obtenerObjetoSeleccionado(inventario);
+
+                    if (objeto != nullptr)
+                    {
+                        jugador.utilizarObjeto(
+                        objeto->obtenerIdentificador());
+                    }
+                }
+            }
+
                 if (evento.type == ALLEGRO_EVENT_KEY_DOWN)
                 {
                     if (evento.keyboard.keycode == ALLEGRO_KEY_M &&
@@ -407,10 +390,8 @@ int iniciarMenu()
                     }
                 }
 
-                // Dibujar la interfaz
                 if (evento.type == ALLEGRO_EVENT_TIMER)
                 {
-                    // Movimiento del jugador durante la partida
                     if (pantalla == 3 && !panelMisiones.estaVisible())
                     {
                         ALLEGRO_KEYBOARD_STATE teclado;
@@ -439,7 +420,6 @@ int iniciarMenu()
                             izquierda,
                             derecha);
 
-                        // Disminuir el oxigeno durante la partida
                         if (jugador.estaVivo())
                         {
                             jugador.reducirOxigeno(0.00005556f);
@@ -448,7 +428,6 @@ int iniciarMenu()
 
                     al_clear_to_color(al_map_rgb(25, 24, 47));
 
-                    // Menu principal
                     if (pantalla == 0)
                     {
                         ALLEGRO_TRANSFORM transformacion;
@@ -496,14 +475,12 @@ int iniciarMenu()
                                 : al_map_rgb(230, 170, 195));
                     }
 
-                    // Seleccion de personajes
                     else if (pantalla == 1)
                     {
                         personajes.dibujarSeleccion(
                             fuente, mx, my);
                     }
 
-                    // Creditos
                     else if (pantalla == 2)
                     {
                         al_draw_text(
@@ -528,16 +505,15 @@ int iniciarMenu()
                             "Ingenieria en Sistemas Computacionales");
                     }
 
-                    // Escenario del videojuego
+
                     else if (pantalla == 3)
                     {
-                        // Fondo del escenario
+
                         al_draw_filled_rounded_rectangle(
                             0, 100, 1200, 680,
                             15, 15,
                             al_map_rgb(45, 43, 65));
 
-                        // Cuadricula vertical del piso
                         for (int x = 0; x < ANCHO; x += 80)
                         {
                             al_draw_line(
@@ -545,7 +521,6 @@ int iniciarMenu()
                                 al_map_rgb(65, 62, 85), 1);
                         }
 
-                        // Cuadricula horizontal del piso
                         for (int y = 100; y <= 680; y += 80)
                         {
                             al_draw_line(
@@ -553,7 +528,6 @@ int iniciarMenu()
                                 al_map_rgb(65, 62, 85), 1);
                         }
 
-                        // Titulo del escenario
                         al_draw_text(
                             fuente,
                             al_map_rgb(220, 200, 250),
@@ -561,7 +535,6 @@ int iniciarMenu()
                             ALLEGRO_ALIGN_CENTER,
                             "ESTACION ESPACIAL");
 
-                        // Nombre del personaje
                         al_draw_text(
                             fuente,
                             al_map_rgb(255, 255, 255),
@@ -569,13 +542,10 @@ int iniciarMenu()
                             ALLEGRO_ALIGN_LEFT,
                             jugador.obtenerNombre().c_str());
 
-                        // Dibujar los objetos del escenario
                         objetosEscenario.dibujar();
 
-                        // Dibujar al jugador
                         jugador.dibujar(personajes);
 
-                        // Barra de salud
                         dibujarBarra(
                             fuente,
                             "SALUD",
@@ -584,7 +554,6 @@ int iniciarMenu()
                             300, 15,
                             al_map_rgb(235, 160, 185));
 
-                        // Barra de oxigeno
                         dibujarBarra(
                             fuente,
                             "OXIGENO",
@@ -593,7 +562,6 @@ int iniciarMenu()
                             300, 15,
                             al_map_rgb(150, 205, 235));
 
-                        // Comprobar si termino la partida
                         if (!jugador.estaVivo())
                         {
                             al_draw_filled_rectangle(
@@ -615,21 +583,18 @@ int iniciarMenu()
                                 "Presiona ESC para regresar");
                         }
 
-                        // Dibujar el inventario visual
                         inventarioVisual.dibujar(
                             jugador.obtenerInventario(),
                             fuente);
 
-                        // Instrucciones del videojuego
                         al_draw_text(
                             fuente,
                             al_map_rgb(200, 200, 230),
                             600, 780,
                             ALLEGRO_ALIGN_CENTER,
-                            "WASD/Flechas: Mover | E: Recoger | 1-5: Seleccionar | F: Usar | M: Misiones | ESC: Regresar");
+                            "WASD/Flechas: Mover | E: Recoger | Q/R: Seleccionar | F: Usar | M: Misiones | ESC: Regresar");
                     }
 
-                    // Boton regresar
                     if (pantalla == 1 || pantalla == 2)
                     {
                         dibujarBoton(
@@ -638,7 +603,6 @@ int iniciarMenu()
                             al_map_rgb(195, 175, 230));
                     }
 
-                    // Mostrar version fuera de la partida
                     if (pantalla != 3)
                     {
                         al_draw_text(
@@ -649,7 +613,6 @@ int iniciarMenu()
                             "Version 0.2");
                     }
 
-                    // Dibujar el panel encima del escenario.
                     if (pantalla == 3 && jugador.estaVivo())
                         panelMisiones.dibujar(fuente, misiones, emergencias,
                                               ANCHO, ALTO);
@@ -661,10 +624,8 @@ int iniciarMenu()
             al_stop_timer(timer);
         }
 
-        // Los destructores liberan sus recursos
     }
 
-    // Liberar recursos de Allegro
     al_destroy_font(fuente);
     al_destroy_timer(timer);
     al_destroy_event_queue(cola);

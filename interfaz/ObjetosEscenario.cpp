@@ -5,7 +5,6 @@
 
 using namespace std;
 
-// Constructor
 ObjetosEscenario::ObjetosEscenario()
     : llave(1, "Llave inglesa",
             "Repara sistemas", "Reparacion mecanica"),
@@ -16,45 +15,81 @@ ObjetosEscenario::ObjetosEscenario()
       tarjeta(3, "Tarjeta de acceso",
               "Permite abrir puertas", "Acceso"),
 
+      antena(6, "Antena de repuesto", "Restablece comunicaciones", "Comunicaciones"),  
+      
+      muestra1(7, "Muestra espacial", "Muestra de investigacion", "Laboratorio"),
+      muestra2(8, "Muestra espacial", "Material de investigacion", "Laboratorio"),
+      muestra3(9, "Muestra espacial", "Material de investigacion", "Laboratorio"),
+
+      caja1(10, "Caja de suministros", "Contiene suministros", "Almacen"),
+      caja2(11, "Caja de suministros", "Contiene suministros", "Almacen"),
+      caja3(12, "Caja de suministros", "Contiene suministros", "Almacen"),
+
+      modulo(13, "Modulo medico", "Equipo de asistencia medica", "Enfermeria"),
+      componente(14, "Componente de repuesto", "Repara sistema de evacuacion", "Evacuacion"),
+    
       botiquin(4, "Botiquin",
                "Recupera salud", "salud", 30),
 
       filtro(5, "Filtro de oxigeno",
              "Recupera oxigeno", "oxigeno", 40)
 {
-    // Posiciones de los objetos en el escenario
     objetos[0] = {1, 200, 220, false, nullptr};
     objetos[1] = {2, 900, 220, false, nullptr};
     objetos[2] = {3, 600, 350, false, nullptr};
     objetos[3] = {4, 300, 550, false, nullptr};
     objetos[4] = {5, 950, 550, false, nullptr};
+    objetos[5] = {6, 150, 350, false, nullptr};
+    objetos[6] = {7, 350, 200, false, nullptr};
+    objetos[7] = {8, 500, 450, false, nullptr};
+    objetos[8] = {9, 800, 550, false, nullptr};
+    objetos[9] = {10, 150, 550, false, nullptr};
+    objetos[10] = {11, 450, 300, false, nullptr};
+    objetos[11] = {12, 750, 200, false, nullptr};
+    objetos[12] = {13, 1050, 350, false, nullptr};
+    objetos[13] = {14, 1050, 600, false, nullptr};
 
-    // Registrar los objetos en la tabla hash
     tabla.insertar(&llave);
     tabla.insertar(&fusible);
     tabla.insertar(&tarjeta);
     tabla.insertar(&botiquin);
     tabla.insertar(&filtro);
+    tabla.insertar(&antena);
+    tabla.insertar(&muestra1);
+    tabla.insertar(&muestra2);
+    tabla.insertar(&muestra3);
+    tabla.insertar(&caja1);
+    tabla.insertar(&caja2);
+    tabla.insertar(&caja3);
+    tabla.insertar(&modulo);
+    tabla.insertar(&componente);
 }
 
-// Destructor
 ObjetosEscenario::~ObjetosEscenario()
 {
     liberar();
 }
 
-// Cargar las imagenes
 bool ObjetosEscenario::cargar()
 {
     liberar();
 
     const char* rutas[CANTIDAD] =
     {
-        "imagenes/objetos/llave.png",
-        "imagenes/objetos/fusible.png",
-        "imagenes/objetos/tarjeta.png",
-        "imagenes/objetos/botiquin.png",
-        "imagenes/objetos/filtro.png"
+    "imagenes/objetos/llave.png",
+    "imagenes/objetos/fusible.png",
+    "imagenes/objetos/tarjeta.png",
+    "imagenes/objetos/botiquin.png",
+    "imagenes/objetos/filtro.png",
+    "imagenes/objetos/antena.png",
+    "imagenes/objetos/muestra.png",
+    "imagenes/objetos/muestra.png",
+    "imagenes/objetos/muestra.png",
+    "imagenes/objetos/caja.png",
+    "imagenes/objetos/caja.png",
+    "imagenes/objetos/caja.png",
+    "imagenes/objetos/modulo.png",
+    "imagenes/objetos/componente.png"
     };
 
     for (int i = 0; i < CANTIDAD; i++)
@@ -74,7 +109,6 @@ bool ObjetosEscenario::cargar()
     return true;
 }
 
-// Dibujar los objetos que no han sido recogidos
 void ObjetosEscenario::dibujar() const
 {
     for (int i = 0; i < CANTIDAD; i++)
@@ -98,7 +132,6 @@ void ObjetosEscenario::dibujar() const
     }
 }
 
-// Recoger el objeto mas cercano al jugador
 bool ObjetosEscenario::recoger(Jugador& jugador)
 {
     int cercano = -1;
@@ -121,16 +154,13 @@ bool ObjetosEscenario::recoger(Jugador& jugador)
         }
     }
 
-    // Comprobar si existe un objeto cercano
     if (cercano == -1)
         return false;
 
-    // Buscar el objeto utilizando la tabla hash
     Objeto* objeto = tabla.buscar(
         objetos[cercano].identificador
     );
 
-    // Guardar el objeto en el inventario
     if (objeto != nullptr &&
         jugador.recogerObjeto(objeto))
     {
@@ -145,7 +175,6 @@ bool ObjetosEscenario::recoger(Jugador& jugador)
     return false;
 }
 
-// Reiniciar los objetos al comenzar otra partida
 void ObjetosEscenario::reiniciar()
 {
     for (int i = 0; i < CANTIDAD; i++)
@@ -154,7 +183,6 @@ void ObjetosEscenario::reiniciar()
     }
 }
 
-// Obtener la imagen de un objeto
 ALLEGRO_BITMAP* ObjetosEscenario::obtenerImagen(
     int identificador) const
 {
@@ -169,7 +197,6 @@ ALLEGRO_BITMAP* ObjetosEscenario::obtenerImagen(
     return nullptr;
 }
 
-// Liberar las imagenes de la memoria
 void ObjetosEscenario::liberar()
 {
     for (int i = 0; i < CANTIDAD; i++)
