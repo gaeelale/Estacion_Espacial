@@ -87,8 +87,8 @@ void Jugador::mover(bool arriba, bool abajo,
         y += (dy / longitud) * velocidad;
 
         // Limites provisionales del escenario
-        x = max(0.0f, min(x, 1100.0f));
-        y = max(100.0f, min(y, 580.0f));
+        x = max(0.0f, min(x, 1130.0f));
+        y = max(0.0f, min(y, 730.0f));
 
         // Controlar la animacion
         contador++;
@@ -119,7 +119,7 @@ void Jugador::dibujar(Personajes& personajes)
         direccion,
         fotograma,
         x, y,
-        100, 100
+        70, 70
     );
 }
 

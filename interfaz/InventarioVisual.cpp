@@ -58,10 +58,16 @@ void InventarioVisual::dibujar(
     const Inventario& inventario,
     ALLEGRO_FONT* fuente)
 {
-    int inicioX = 420;
+    int inicioX = 432;
     int inicioY = 715;
     int tamanio = 55;
     int espacio = 15;
+
+    // Panel flotante del inventario
+    al_draw_filled_rounded_rectangle(415, 685, 785, 775, 12, 12,
+        al_premul_rgba(25, 24, 47, 180));
+    al_draw_rounded_rectangle(415, 685, 785, 775, 12, 12,
+        al_premul_rgba(210, 190, 230, 150), 1.5f);
 
     al_draw_text(
         fuente,
@@ -81,7 +87,7 @@ void InventarioVisual::dibujar(
             x, y,
             x + tamanio, y + tamanio,
             8, 8,
-            al_map_rgb(60, 55, 85)
+            i == seleccionado ? al_premul_rgba(110, 75, 110, 210) : al_premul_rgba(60, 55, 85, 180)
         );
 
         // Resaltar la casilla seleccionada
