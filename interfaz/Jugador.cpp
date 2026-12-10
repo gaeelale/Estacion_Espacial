@@ -86,9 +86,9 @@ void Jugador::mover(bool arriba, bool abajo,
         x += (dx / longitud) * velocidad;
         y += (dy / longitud) * velocidad;
 
-        // Limites provisionales del escenario
-        x = max(0.0f, min(x, 1130.0f));
-        y = max(0.0f, min(y, 730.0f));
+        // Limites del mapa (1600 x 1120)
+        x = max(0.0f, min(x, 1530.0f));
+        y = max(0.0f, min(y, 1050.0f));
 
         // Controlar la animacion
         contador++;

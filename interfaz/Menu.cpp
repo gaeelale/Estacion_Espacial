@@ -24,6 +24,7 @@ using namespace std;
 // Dimensiones de la ventana
 const int ANCHO = 1200;
 const int ALTO = 800;
+const float ZOOM = 1.5f;
 
 // Detectar si el mouse esta sobre un boton
 bool sobreBoton(int mx, int my, int x, int y, int w, int h)
@@ -807,14 +808,26 @@ int iniciarMenu()
                     }
  
                     // ESCENARIO DEL VIDEOJUEGO
-                    else if (pantalla == 3)
-                    {
-                        // Mapa de pantalla completa
+                    else if (pantalla == 3){
+                        // mapa de pantalla completa
                         al_clear_to_color(al_map_rgb(45, 43, 65));
-                        for (int x = 0; x < ANCHO; x += 80)
-                            al_draw_line(x, 0, x, ALTO, al_map_rgb(65, 62, 85), 1);
-                        for (int y = 0; y < ALTO; y += 80)
-                            al_draw_line(0, y, ANCHO, y, al_map_rgb(65, 62, 85), 1);
+
+                        // posicion de la camara
+                        float camaraX = jugador.obtenerX() + 35.0f - (ANCHO / (2.0f*ZOOM));
+                        float camaraY = jugador.obtenerY() + 35.0f - (ALTO / (2.0f*ZOOM));
+
+                        // limitar la camara
+                        camaraX = max(0.0f, min(camaraX, mapa.obtenerAnchoDibujado() - ANCHO/ZOOM));
+                        camaraY = max(0.0f, min(camaraY, mapa.obtenerAltoDibujado() - ALTO/ZOOM));
+
+                        ALLEGRO_TRANSFORM transformacion;
+                        
+                        al_identity_transform(&transformacion);
+                        al_scale_transform(&transformacion, ZOOM, ZOOM);
+                        al_translate_transform(&transformacion, -camaraX * ZOOM, -camaraY * ZOOM);
+                        al_use_transform(&transformacion);
+
+                        mapa.dibujar();
 
                         // Dibujar objetos
                         objetosEscenario.dibujar();
@@ -827,6 +840,10 @@ int iniciarMenu()
 
                         // Dibujar jugador
                         jugador.dibujar(personajes);
+
+                        ALLEGRO_TRANSFORM transformacionHUD;
+                        al_identity_transform(&transformacionHUD);
+                        al_use_transform(&transformacionHUD);
 
                         // HUD sobre el escenario (alfa premultiplicada)
                         al_draw_filled_rounded_rectangle(830, 8, 1170, 100, 12, 12,
