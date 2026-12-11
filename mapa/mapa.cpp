@@ -137,7 +137,7 @@ bool Mapa::puedeCaminar(float x, float y, float ancho, float alto) const {
                 return false;
             }
 
-            if (colisiones[fila][columna] != 0){
+            if (colisiones[fila][columna] == 0){
                 return false;
             }
         }

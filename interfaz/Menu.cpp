@@ -638,7 +638,8 @@ int iniciarMenu()
                             arriba,
                             abajo,
                             izquierda,
-                            derecha);
+                            derecha,
+                            mapa);
 
                         // =================================
                         // SONIDO DE PASOS DEL JUGADOR

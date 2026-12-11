@@ -4,6 +4,7 @@
 #include <string>
 #include "Personajes.h"
 #include "Inventario.h"
+#include "../mapa/mapa.h"
 
 using namespace std;
 
@@ -36,7 +37,8 @@ public:
 
     // Movimiento del jugador
     void mover(bool arriba, bool abajo,
-               bool izquierda, bool derecha);
+               bool izquierda, bool derecha,
+               const Mapa& mapa);
 
     // Mostrar al jugador
     void dibujar(Personajes& personajes);
