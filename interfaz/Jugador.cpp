@@ -10,10 +10,10 @@ Jugador::Jugador()
     nombre = "";
     personaje = 0;
 
-    x = 550;
-    y = 350;
+    x = 100;
+    y = 100;
 
-    velocidad = 4;
+    velocidad = 2.5f;
 
     salud = 100;
     oxigeno = 100;
@@ -30,8 +30,8 @@ void Jugador::iniciar(string nombre, int personaje)
     this->nombre = nombre;
     this->personaje = personaje;
 
-    x = 550;
-    y = 350;
+    x = 1310;
+    y = 544;
 
     salud = 100;
     oxigeno = 100;
@@ -43,7 +43,8 @@ void Jugador::iniciar(string nombre, int personaje)
 
 // Movimiento del jugador
 void Jugador::mover(bool arriba, bool abajo,
-                    bool izquierda, bool derecha)
+                    bool izquierda, bool derecha,
+                    const Mapa& mapa)
 {
     if (!estaVivo())
         return;
@@ -83,12 +84,29 @@ void Jugador::mover(bool arriba, bool abajo,
         // Evitar mayor velocidad en diagonal
         float longitud = sqrt(dx * dx + dy * dy);
 
-        x += (dx / longitud) * velocidad;
-        y += (dy / longitud) * velocidad;
+        float movimientoX = (dx / longitud) * velocidad;
+        float movimientoY = (dy / longitud) * velocidad;
 
-        // Limites provisionales del escenario
-        x = max(0.0f, min(x, 1130.0f));
-        y = max(0.0f, min(y, 730.0f));
+        const float offsetColisionX = 6;
+        const float offsetColisionY = 20;
+        const float anchoColision = 20;
+        const float altoColision = 12;
+        
+        float nuevaX = max(0.0f, min(x + movimientoX, 1530.0f));
+
+        if (mapa.puedeCaminar(nuevaX + offsetColisionX,
+                                   y + offsetColisionY,
+                              anchoColision, altoColision)){
+            x = nuevaX;
+        }
+
+        float nuevaY = max(0.0f, min(y + movimientoY, 1050.0f));
+
+        if (mapa.puedeCaminar(x + offsetColisionX,
+                         nuevaY + offsetColisionY,
+                         anchoColision, altoColision)){
+            y = nuevaY;
+        }
 
         // Controlar la animacion
         contador++;
@@ -118,8 +136,8 @@ void Jugador::dibujar(Personajes& personajes)
         personaje,
         direccion,
         fotograma,
-        x, y,
-        70, 70
+        x - 8, y - 16,
+        48, 48
     );
 }
 

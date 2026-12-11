@@ -21,6 +21,8 @@ private:
     float danio;
     float radio;
 
+    static constexpr float TAM_ALIEN = 48.0f;
+
     int direccion = 0;
     int espera = 0;
     int pasos = 0;
@@ -45,9 +47,9 @@ public:
 
     bool cargar(const std::string& color);
 
-    void iniciar(const Jugador& jugador, int zona);
+    void iniciar(const Jugador& jugador, int zona, const Mapa& mapa);
 
-    void actualizar(Jugador& jugador) override;
+    void actualizar(Jugador& jugador, const Mapa& mapa) override;
 
     void dibujar() const override;
 };

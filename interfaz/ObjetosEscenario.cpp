@@ -34,20 +34,20 @@ ObjetosEscenario::ObjetosEscenario()
       filtro(5, "Filtro de oxigeno",
              "Recupera oxigeno", "oxigeno", 40)
 {
-    objetos[0] = {1, 200, 220, false, nullptr};
-    objetos[1] = {2, 900, 220, false, nullptr};
-    objetos[2] = {3, 600, 350, false, nullptr};
-    objetos[3] = {4, 300, 550, false, nullptr};
-    objetos[4] = {5, 950, 550, false, nullptr};
-    objetos[5] = {6, 150, 350, false, nullptr};
-    objetos[6] = {7, 350, 200, false, nullptr};
-    objetos[7] = {8, 500, 450, false, nullptr};
-    objetos[8] = {9, 800, 550, false, nullptr};
-    objetos[9] = {10, 150, 550, false, nullptr};
-    objetos[10] = {11, 450, 300, false, nullptr};
-    objetos[11] = {12, 750, 200, false, nullptr};
-    objetos[12] = {13, 1050, 350, false, nullptr};
-    objetos[13] = {14, 1050, 600, false, nullptr};
+    objetos[0] = {1, 464, 400, false, nullptr};
+    objetos[1] = {2, 1136, 624, false, nullptr};
+    objetos[2] = {3, 592, 336, false, nullptr};
+    objetos[3] = {4, 848, 560, false, nullptr};
+    objetos[4] = {5, 1232, 432, false, nullptr};
+    objetos[5] = {6, 464, 688, false, nullptr};
+    objetos[6] = {7, 816, 336, false, nullptr};
+    objetos[7] = {8, 1008, 528, false, nullptr};
+    objetos[8] = {9, 1296, 496, false, nullptr};
+    objetos[9] = {10, 656, 400, false, nullptr};
+    objetos[10] = {11, 784, 784, false, nullptr};
+    objetos[11] = {12, 400, 528, false, nullptr};
+    objetos[12] = {13, 1360, 592, false, nullptr};
+    objetos[13] = {14, 624, 656, false, nullptr};
 
     tabla.insertar(&llave);
     tabla.insertar(&fusible);
@@ -123,9 +123,9 @@ void ObjetosEscenario::dibujar() const
                 0, 0,
                 al_get_bitmap_width(imagen),
                 al_get_bitmap_height(imagen),
-                objetos[i].x - 32,
-                objetos[i].y - 32,
-                64, 64,
+                objetos[i].x - 15,
+                objetos[i].y - 15,
+                30, 30,
                 0
             );
         }
@@ -135,14 +135,14 @@ void ObjetosEscenario::dibujar() const
 bool ObjetosEscenario::recoger(Jugador& jugador)
 {
     int cercano = -1;
-    float distanciaMinima = 110.0f;
+    float distanciaMinima = 40.0f;
 
     for (int i = 0; i < CANTIDAD; i++)
     {
         if (!objetos[i].recogido)
         {
-            float dx = jugador.obtenerX() - objetos[i].x;
-            float dy = jugador.obtenerY() - objetos[i].y;
+            float dx = jugador.obtenerX() + 16 - objetos[i].x;
+            float dy = jugador.obtenerY() + 26 - objetos[i].y;
 
             float distancia = sqrt(dx * dx + dy * dy);
 

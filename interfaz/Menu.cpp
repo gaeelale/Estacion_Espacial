@@ -14,14 +14,17 @@
 #include "ObjetosEscenario.h"
 #include "InventarioVisual.h"
 #include "../logica/Alien.h"
+#include "../mapa/mapa.h"
 #include <random>
 #include <cstdlib>
 #include <ctime>
+#include <cmath>
 
 using namespace std;
 
 const int ANCHO = 1200;
 const int ALTO = 800;
+const float ZOOM = 1.5f;
 
 bool sobreBoton(int mx, int my, int x, int y, int w, int h)
 {
@@ -194,6 +197,9 @@ int iniciarMenu()
         // OBJETOS PRINCIPALES
         Personajes personajes;
         ObjetosEscenario objetosEscenario;
+
+        Mapa mapa;
+
         Jugador jugador;
         PanelMisiones panelMisiones;
 
@@ -272,13 +278,21 @@ int iniciarMenu()
             int pantalla = 0;
             // 4 = Victoria, 5 = Derrota
             double limiteEscape = 0;
-            const float puertaX = 600, puertaY = 115;
+            const float puertaX = 976, puertaY = 336;
             const double tiempoEscape = 30.0;
 
             int personajeSeleccionado = -1;
 
             int mx = 0;
             int my = 0;
+
+            // Cargar mapa
+            if (!mapa.cargar("mapa/nave-espacial.png",
+                             "mapa/nave-espacial.tmx",
+                             ANCHO, ALTO))
+            {
+                cout << "Error al cargar el mapa!" << endl;
+            }
 
             // Cargar objetos del escenario
             if (!objetosEscenario.cargar())
@@ -410,9 +424,8 @@ int iniciarMenu()
                                 azar);
 
                             // Cada alien aparece en una zona diferente
-                            for (int i = 0; i < 3; i++)
-                            {
-                                aliens[i]->iniciar(jugador, zonas[i]);
+                            for (int i = 0; i < 3; i++){
+                                aliens[i]->iniciar(jugador, zonas[i], mapa);
                             }
 
                             // Reiniciar inventario
@@ -514,11 +527,14 @@ int iniciarMenu()
                         for (Mision& m : misiones)
                         {
                             if (m.entregar(jugador.obtenerInventario(),
-                                jugador.obtenerX() + 35, jugador.obtenerY() + 35))
+                                jugador.obtenerX() + 16, jugador.obtenerY() + 26))
                             {
                                 emergencias.eliminar(m.obtenerId());
                                 if (todasCompletadas(misiones))
+                                {
                                     limiteEscape = al_get_time() + tiempoEscape;
+                                    continue;
+                                }
                                 break;
                             }
                         }
@@ -546,9 +562,9 @@ int iniciarMenu()
                     evento.keyboard.keycode == ALLEGRO_KEY_G && pantalla == 3 &&
                     jugador.estaVivo() && limiteEscape > al_get_time())
                 {
-                    float dx = jugador.obtenerX() + 35 - puertaX;
-                    float dy = jugador.obtenerY() + 35 - puertaY;
-                    if (dx*dx + dy*dy <= 70*70)
+                    float dx = jugador.obtenerX() + 16 - puertaX;
+                    float dy = jugador.obtenerY() + 26 - puertaY;
+                    if (dx*dx + dy*dy <= 40*40)
                     {
                         pantalla = 4;
                         if (al_is_audio_installed()) al_stop_samples();
@@ -670,7 +686,8 @@ int iniciarMenu()
                             arriba,
                             abajo,
                             izquierda,
-                            derecha);
+                            derecha,
+                            mapa);
 
                         // =================================
                         // SONIDO DE PASOS DEL JUGADOR
@@ -719,7 +736,7 @@ int iniciarMenu()
                             // Actualizar todos los enemigos mediante polimorfismo
                             for (Enemigo* enemigo : aliens)
                             {
-                                enemigo->actualizar(jugador);
+                                enemigo->actualizar(jugador, mapa);
                             }
                         }
                     }
@@ -838,34 +855,47 @@ int iniciarMenu()
                             ALLEGRO_ALIGN_CENTER,
                             "Ingenieria en Sistemas Computacionales");
                     }
-
+ 
                     // ESCENARIO DEL VIDEOJUEGO
-                    else if (pantalla == 3)
-                    {
-                        // Mapa de pantalla completa
+                    else if (pantalla == 3){
+                        // mapa de pantalla completa
                         al_clear_to_color(al_map_rgb(45, 43, 65));
-                        for (int x = 0; x < ANCHO; x += 80)
-                            al_draw_line(x, 0, x, ALTO, al_map_rgb(65, 62, 85), 1);
-                        for (int y = 0; y < ALTO; y += 80)
-                            al_draw_line(0, y, ANCHO, y, al_map_rgb(65, 62, 85), 1);
+
+                        // posicion de la camara
+                        float camaraX = jugador.obtenerX() + 16.0f - (ANCHO / (2.0f*ZOOM));
+                        float camaraY = jugador.obtenerY() + 26.0f - (ALTO / (2.0f*ZOOM));
+
+                        // limitar la camara
+                        camaraX = max(0.0f, min(camaraX, mapa.obtenerAnchoDibujado() - ANCHO/ZOOM));
+                        camaraY = max(0.0f, min(camaraY, mapa.obtenerAltoDibujado() - ALTO/ZOOM));
+
+                        ALLEGRO_TRANSFORM transformacion;
+                        
+                        al_identity_transform(&transformacion);
+                        al_scale_transform(&transformacion, ZOOM, ZOOM);
+                        al_translate_transform(&transformacion, -camaraX * ZOOM, -camaraY * ZOOM);
+                        al_use_transform(&transformacion);
+
+                        mapa.dibujar();
 
                         // Puntos de entrega provisionales de misiones activas.
                         for (const Mision& m : misiones)
                         {
                             if (m.estaCompletada()) continue;
                             float x = m.obtenerDestinoX(), y = m.obtenerDestinoY();
-                            al_draw_filled_circle(x, y, 32, al_premul_rgba(150, 220, 180, 80));
-                            al_draw_circle(x, y, 32, al_map_rgb(150, 220, 180), 2);
+                            if (std::hypot(jugador.obtenerX()+16-x, jugador.obtenerY()+26-y) > 180) continue;
+                            al_draw_filled_circle(x, y, 14, al_premul_rgba(150, 220, 180, 80));
+                            al_draw_circle(x, y, 14, al_map_rgb(150, 220, 180), 2);
                             al_draw_text(fuente, al_map_rgb(230, 250, 235), x, y - 48,
                                 ALLEGRO_ALIGN_CENTER, m.obtenerZona().c_str());
                             al_draw_text(fuente, al_map_rgb(230, 250, 235), x, y - 5,
                                 ALLEGRO_ALIGN_CENTER, "G");
                         }
                         // Compuerta provisional de evacuacion.
-                        al_draw_filled_rounded_rectangle(puertaX-38, puertaY-30,
-                            puertaX+38, puertaY+30, 6, 6,
+                        al_draw_filled_rounded_rectangle(puertaX-15, puertaY-14,
+                            puertaX+15, puertaY+14, 6, 6,
                             limiteEscape > 0 ? al_map_rgb(120,210,160) : al_map_rgb(110,110,130));
-                        al_draw_text(fuente, al_map_rgb(255,255,255), puertaX, puertaY-5,
+                        al_draw_text(fuente, al_map_rgb(255,255,255), puertaX, puertaY-25,
                             ALLEGRO_ALIGN_CENTER, limiteEscape > 0 ? "G: ESCAPAR" : "CERRADA");
                         // Dibujar objetos
                         objetosEscenario.dibujar();
@@ -878,6 +908,10 @@ int iniciarMenu()
 
                         // Dibujar jugador
                         jugador.dibujar(personajes);
+
+                        ALLEGRO_TRANSFORM transformacionHUD;
+                        al_identity_transform(&transformacionHUD);
+                        al_use_transform(&transformacionHUD);
 
                         // HUD sobre el escenario (alfa premultiplicada)
                         al_draw_filled_rounded_rectangle(830, 8, 1170, 100, 12, 12,

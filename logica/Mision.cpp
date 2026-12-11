@@ -209,15 +209,17 @@ bool Mision::requiereObjeto(int identificador) const
     return false;
 }
 
-// Coordenadas provisionales: sustituir al integrar el mapa definitivo.
+// Destinos en casillas transitables del mapa definitivo.
 float Mision::obtenerDestinoX() const
 {
-    return 150.0f + ((id - 1) % 4) * 300.0f;
+    static const float destinos[] = {1392, 688, 688, 400, 1168, 432, 912, 976};
+    return id >= 1 && id <= 8 ? destinos[id - 1] : 0.0f;
 }
 
 float Mision::obtenerDestinoY() const
 {
-    return id <= 4 ? 150.0f : 600.0f;
+    static const float destinos[] = {560, 432, 656, 336, 688, 624, 624, 336};
+    return id >= 1 && id <= 8 ? destinos[id - 1] : 0.0f;
 }
 
 bool Mision::entregar(Inventario& inventario, float x, float y)
@@ -225,7 +227,7 @@ bool Mision::entregar(Inventario& inventario, float x, float y)
     if (completada) return false;
     float dx = x - obtenerDestinoX();
     float dy = y - obtenerDestinoY();
-    if (dx * dx + dy * dy > 70.0f * 70.0f) return false;
+    if (dx * dx + dy * dy > 40.0f * 40.0f) return false;
     vector<int> requisitos = obtenerRequisitos();
     if (requisitos.empty()) return false;
     // Validar todos antes de retirar cualquiera.

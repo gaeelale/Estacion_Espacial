@@ -1,7 +1,7 @@
 
 #include "Alien.h"
 #include "../interfaz/Jugador.h"
-
+#include "../mapa/mapa.h"
 #include <allegro5/allegro_image.h>
 #include <allegro5/allegro_primitives.h>
 #include <algorithm>
@@ -127,23 +127,65 @@ bool Alien::cargar(const std::string& color)
 // INICIAR AL ALIEN
 // =====================================
 
-void Alien::iniciar(const Jugador& jugador, int zona)
-{
-    // Aparecer en una de las ocho zonas
-    x = (zona % 4) * 300 + 40 + std::rand() % 150;
+void Alien::iniciar(const Jugador& jugador, int zona, const Mapa& mapa){
+    const float offsetX = 14.0f;
+    const float offsetY = 34.0f;
+    const float ancho = 20.0f;
+    const float alto = 12.0f;
 
-    y = 40 + (zona / 4) * 400 + std::rand() % 250;
+    bool posicionEncontrada = false;
 
-    // Evitar aparecer demasiado cerca del jugador
-    if (std::hypot(
-        x + 35 - jugador.obtenerX() - 35,
-        y + 35 - jugador.obtenerY() - 35) < 180)
-    {
-        x = zona % 4 < 2
-            ? zona % 4 * 300 + 10
-            : zona % 4 * 300 + 220;
+    // Dividir el mapa en ocho zonas
+    int columnaZona = zona % 4;
+    int filaZona = zona / 4;
 
-        y = zona / 4 == 0 ? 10 : 720;
+    float minX = columnaZona * 400.0f;
+    float maxX = (columnaZona + 1) * 400.0f - TAM_ALIEN;
+
+    float minY = filaZona * 560.0f;
+    float maxY = (filaZona + 1) * 560.0f - TAM_ALIEN;
+
+    for (int intento = 0; intento < 500; intento++){
+        float candidatoX = minX + std::rand() % (static_cast<int>(maxX - minX) + 1);
+        float candidatoY = minY + std::rand() % (static_cast<int>(maxY - minY) + 1);
+        float distanciaJugador = std::hypot(
+            candidatoX + TAM_ALIEN / 2 - jugador.obtenerX() - 16,
+            candidatoY + TAM_ALIEN / 2 - jugador.obtenerY() - 16);
+
+        if (distanciaJugador >= 180 && mapa.puedeCaminar(
+                candidatoX + offsetX, candidatoY + offsetY,
+                ancho, alto)){
+            x = candidatoX;
+            y = candidatoY;
+            posicionEncontrada = true;
+            break;
+        }
+    }
+
+    if (!posicionEncontrada){
+        for (int fila = 0; fila < FILAS && !posicionEncontrada; fila++){
+            for (int columna = 0; columna < COLUMNAS; columna++){
+                float candidatoX = columna * TAM_TILE;
+                float candidatoY = fila * TAM_TILE - 24.0f;
+
+                if (candidatoX > 1552 || candidatoY < 0 || candidatoY > 1072){
+                    continue;
+                }
+
+                float distanciaJugador = std::hypot(
+                    candidatoX + TAM_ALIEN / 2 - jugador.obtenerX() - 16,
+                    candidatoY + TAM_ALIEN / 2 - jugador.obtenerY() - 16);
+
+                if (distanciaJugador >= 180 && mapa.puedeCaminar( // moverlo a 180px del jugador
+                        candidatoX + offsetX, candidatoY + offsetY,
+                        ancho, alto)){
+                    x = candidatoX;
+                    y = candidatoY;
+                    posicionEncontrada = true;
+                    break;
+                }
+            }
+        }
     }
 
     // Reiniciar variables
@@ -165,8 +207,7 @@ void Alien::iniciar(const Jugador& jugador, int zona)
 // ACTUALIZAR COMPORTAMIENTO DEL ALIEN
 // =====================================
 
-void Alien::actualizar(Jugador& jugador)
-{
+void Alien::actualizar(Jugador& jugador, const Mapa& mapa){
     // Detenerse si termina la partida
     if (!jugador.estaVivo())
         return;
@@ -180,8 +221,8 @@ void Alien::actualizar(Jugador& jugador)
         contadorSonido--;
 
     // Calcular distancia entre jugador y alien
-    float dx = jugador.obtenerX() + 35 - x - 35;
-    float dy = jugador.obtenerY() + 35 - y - 35;
+    float dx = jugador.obtenerX() + 16 - (x + TAM_ALIEN / 2);
+    float dy = jugador.obtenerY() + 16 - (y + TAM_ALIEN / 2);
 
     float distancia = std::hypot(dx, dy);
 
@@ -286,13 +327,27 @@ void Alien::actualizar(Jugador& jugador)
             : velocidad * 0.45f;
 
         // Actualizar posicion y respetar limites
-        x = std::max(
-            0.0f,
-            std::min(1130.0f, x + dx / longitud * v));
+        float movimientoX = (dx / longitud) * v;
+        float movimientoY = (dy / longitud) * v;
 
-        y = std::max(
-            0.0f,
-            std::min(730.0f, y + dy / longitud * v));
+        float nuevaX = std::max(0.0f, std::min(1552.0f, x + movimientoX));
+        float nuevaY = std::max(0.0f, std::min(1072.0f, y + movimientoY));
+
+        // colisión del alien
+        const float offsetX = 14.0f;
+        const float offsetY = 34.0f;
+        const float ancho = 20.0f;
+        const float alto = 12.0f;
+
+        if (mapa.puedeCaminar(nuevaX + offsetX, y + offsetY,
+                              ancho, alto)){
+            x = nuevaX;
+        }
+
+        if (mapa.puedeCaminar(x + offsetX, nuevaY + offsetY,
+                              ancho, alto)){
+            y = nuevaY;
+        }
 
         // Cambiar direccion del alien
         if (std::abs(dx) > std::abs(dy))
@@ -379,7 +434,7 @@ void Alien::dibujar() const
 
     if (imagen)
     {
-        // Dibujar alien de 70 x 70 pixeles
+        // Dibujar alien de 48 x 48 pixeles
         al_draw_scaled_bitmap(
             imagen,
             0,
@@ -388,17 +443,17 @@ void Alien::dibujar() const
             al_get_bitmap_height(imagen),
             x,
             y,
-            70,
-            70,
+            TAM_ALIEN,
+            TAM_ALIEN,
             0);
     }
     else
     {
         // Mostrar circulo verde si falta una imagen
         al_draw_filled_circle(
-            x + 35,
-            y + 35,
-            25,
+            x + TAM_ALIEN / 2,
+            y + TAM_ALIEN / 2,
+            18,
             al_map_rgb(120, 220, 100));
     }
 }
