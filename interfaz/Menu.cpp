@@ -423,9 +423,8 @@ int iniciarMenu()
                                 azar);
 
                             // Cada alien aparece en una zona diferente
-                            for (int i = 0; i < 3; i++)
-                            {
-                                aliens[i]->iniciar(jugador, zonas[i]);
+                            for (int i = 0; i < 3; i++){
+                                aliens[i]->iniciar(jugador, zonas[i], mapa);
                             }
 
                             // Reiniciar inventario
@@ -688,7 +687,7 @@ int iniciarMenu()
                             // Actualizar todos los enemigos mediante polimorfismo
                             for (Enemigo* enemigo : aliens)
                             {
-                                enemigo->actualizar(jugador);
+                                enemigo->actualizar(jugador, mapa);
                             }
                         }
                     }
