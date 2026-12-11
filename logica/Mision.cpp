@@ -1,5 +1,6 @@
 #include "Mision.h"
 #include <algorithm>
+#include "../interfaz/Inventario.h"
 #include <random>
 
 // Constructor por defecto
@@ -93,7 +94,7 @@ vector<Mision> crearMisiones()
         3,
         "Laboratorio",
         "Analizar muestras",
-        "Recolecta tres muestras espaciales.",
+        "Recolecta tres muestras y entregalas en el laboratorio.",
         40
     ));
 
@@ -109,7 +110,7 @@ vector<Mision> crearMisiones()
         5,
         "Almacen",
         "Recuperar suministros",
-        "Encuentra tres cajas de suministros.",
+        "Recolecta tres cajas y entregalas en el almacen.",
         30
     ));
 
@@ -174,5 +175,64 @@ bool todasCompletadas(const vector<Mision>& misiones)
         }
     }
 
+    return true;
+}
+// Requisitos por identificador de mision.
+vector<int> Mision::obtenerRequisitos() const
+{
+    switch (id)
+    {
+        case 1: return {3};
+        case 2: return {6};
+        case 3: return {7, 8, 9};
+        case 4: return {5};
+        case 5: return {10, 11, 12};
+        case 6: return {2};
+        case 7: return {13};
+        case 8: return {14};
+        default: return {};
+    }
+}
+
+int Mision::contarObjetos(const Inventario& inventario) const
+{
+    int cantidad = 0;
+    for (int objeto : obtenerRequisitos())
+        if (inventario.buscar(objeto)) cantidad++;
+    return cantidad;
+}
+
+bool Mision::requiereObjeto(int identificador) const
+{
+    for (int objeto : obtenerRequisitos())
+        if (objeto == identificador) return true;
+    return false;
+}
+
+// Coordenadas provisionales: sustituir al integrar el mapa definitivo.
+float Mision::obtenerDestinoX() const
+{
+    return 150.0f + ((id - 1) % 4) * 300.0f;
+}
+
+float Mision::obtenerDestinoY() const
+{
+    return id <= 4 ? 150.0f : 600.0f;
+}
+
+bool Mision::entregar(Inventario& inventario, float x, float y)
+{
+    if (completada) return false;
+    float dx = x - obtenerDestinoX();
+    float dy = y - obtenerDestinoY();
+    if (dx * dx + dy * dy > 70.0f * 70.0f) return false;
+    vector<int> requisitos = obtenerRequisitos();
+    if (requisitos.empty()) return false;
+    // Validar todos antes de retirar cualquiera.
+    for (int objeto : requisitos)
+        if (!inventario.buscar(objeto)) return false;
+    for (int objeto : requisitos)
+        inventario.eliminar(objeto);
+    completar();
     return true;
 }

@@ -7,6 +7,8 @@
 
 using namespace std;
 
+class Inventario;
+
 class Mision
 {
 private:
@@ -33,6 +35,12 @@ public:
     bool estaCompletada() const;
 
     // Metodos para modificar el estado
+    vector<int> obtenerRequisitos() const;
+    int contarObjetos(const Inventario& inventario) const;
+    bool requiereObjeto(int identificador) const;
+    float obtenerDestinoX() const;
+    float obtenerDestinoY() const;
+    bool entregar(Inventario& inventario, float x, float y);
     void completar();
     void reiniciar();
 };

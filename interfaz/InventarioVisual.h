@@ -9,8 +9,13 @@ class InventarioVisual
 {
 private:
 
-    ALLEGRO_BITMAP* imagenes[5];
+    static const int CANTIDAD = 14;
+    static const int CASILLAS = 10;
+
+    ALLEGRO_BITMAP* imagenes[CANTIDAD];
     int seleccionado;
+
+    int obtenerTipo(int id) const;
 
 public:
 
@@ -25,6 +30,8 @@ public:
     void seleccionar(int posicion);
 
     int obtenerSeleccionado() const;
+
+    Objeto* obtenerObjetoSeleccionado(const Inventario& inventario) const;
 
     void liberar();
 };

@@ -23,6 +23,7 @@ void PanelMisiones::dibujar(
     ALLEGRO_FONT* fuente,
     const vector<Mision>& misiones,
     const Monticulo& emergencias,
+    const Inventario& inventario,
     int ancho,
     int alto) const
 {
@@ -196,6 +197,11 @@ void PanelMisiones::dibujar(
             );
         }
 
+        if (!mision.estaCompletada())
+            al_draw_textf(fuente, blanco, x + 35, posicionY + 76, 0,
+                "Objetos: %d/%d | G: Entregar en zona",
+                mision.contarObjetos(inventario),
+                (int)mision.obtenerRequisitos().size());
         posicionY += 105;
     }
 

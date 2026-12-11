@@ -27,6 +27,7 @@ public:
         ALLEGRO_FONT* fuente,
         const vector<Mision>& misiones,
         const Monticulo& emergencias,
+        const Inventario& inventario,
         int ancho,
         int alto
     ) const;
