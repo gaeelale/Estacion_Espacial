@@ -16,6 +16,12 @@ Mapa::Mapa(){
             colisiones[i][j] = 0;
         }
     }
+
+    for (int i = 0; i < FILAS; i++){
+        for (int j = 0; j < COLUMNAS; j++){
+            habitaciones[i][j] = 0;
+        }
+    }
 }
 
 bool Mapa::cargar(const char* rutaImagen, const char* rutaTMX,
@@ -99,6 +105,74 @@ bool Mapa::cargar(const char* rutaImagen, const char* rutaTMX,
         }
     }
 
+    // habitaciones
+    size_t capaHabitaciones = contenido.find("name=\"Habitaciones\"");
+
+    if (capaHabitaciones == std::string::npos){
+        std::cout << "No se encontro la capa de habitaciones!" << std::endl;
+        return false;
+    }
+
+    size_t inicioHabitaciones = contenido.find("<data", capaHabitaciones);
+    if (inicioHabitaciones == std::string::npos){
+        return false;
+    }
+
+    inicioHabitaciones = contenido.find(">", inicioHabitaciones);
+    if (inicioHabitaciones == std::string::npos){
+        return false;
+    }
+
+    inicioHabitaciones++;
+
+    size_t finHabitaciones = contenido.find("</data>", inicioHabitaciones);
+    if (finHabitaciones == std::string::npos){
+        return false;
+    }
+
+    std::string datosHabitaciones =
+        contenido.substr(inicioHabitaciones,
+                         finHabitaciones - inicioHabitaciones);
+
+    std::stringstream lecturaHabitaciones(datosHabitaciones);
+
+    fila = 0; columna = 0;
+
+    while (std::getline(lecturaHabitaciones, valor, ',')){
+        if (valor.find_first_not_of(" \t\r\n") == std::string::npos){
+            continue;
+        }
+
+        std::stringstream convertir(valor);
+        int gid = 0;
+
+        if (!(convertir >> gid)){
+            std::cout << "Error al leer una habitacion!" << std::endl;
+            return false;
+        }
+
+        if (fila >= FILAS){
+            std::cout << "La capa de habitaciones tiene datos extra!" << std::endl;
+            return false;
+        }
+
+        habitaciones[fila][columna] = gid;
+
+        columna++;
+
+        if (columna == COLUMNAS){
+            columna = 0;
+            fila++;
+        }
+    }
+
+    if (fila != FILAS || columna != 0){
+        std::cout << "La capa de habitaciones esta incompleta!" << std::endl;
+        return false;
+    }
+
+    std::cout << "Habitaciones cargadas correctamente!" << std::endl;
+
     archivoTMX.close();
 
     if (fila != FILAS){
@@ -144,6 +218,22 @@ bool Mapa::puedeCaminar(float x, float y, float ancho, float alto) const {
     }
     
     return true;
+}
+
+int Mapa::obtenerHabitacion(int fila, int columna) const {
+    if (fila < 0 || fila >= FILAS ||
+        columna < 0 || columna >= COLUMNAS){
+        return -1;
+    }
+
+    return habitaciones[fila][columna];
+}
+
+int Mapa::obtenerHabitacionEn(float x, float y) const {
+    int columna = static_cast<int>(x / TAM_TILE);
+    int fila = static_cast<int>(y / TAM_TILE);
+
+    return obtenerHabitacion(fila, columna);
 }
 
 float Mapa::obtenerOffsetX() const {

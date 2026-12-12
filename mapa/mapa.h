@@ -12,6 +12,7 @@ class Mapa {
 private:
     ALLEGRO_BITMAP* imagen;
     int colisiones[FILAS][COLUMNAS];
+    int habitaciones[FILAS][COLUMNAS];
 
     float escala, offsetX, offsetY;
 
@@ -29,6 +30,9 @@ public:
     float obtenerOffsetY() const;
     float obtenerAnchoDibujado() const;
     float obtenerAltoDibujado() const;
+
+    int obtenerHabitacion(int fila, int columna) const;
+    int obtenerHabitacionEn(float x, float y) const;
 };
 
 #endif
