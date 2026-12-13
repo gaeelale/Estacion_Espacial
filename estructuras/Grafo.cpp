@@ -168,3 +168,47 @@ std::vector<int> Grafo::buscarRutaBFS(int origen, int destino) const {
 
     return ruta;
 }
+
+// DFS: obtener todos los nodos alcanzables
+std::vector<int> Grafo::obtenerAlcanzablesDFS(int origen) const {
+    int inicio = buscarIndice(origen);
+
+    if (inicio == -1){
+        return {};
+    }
+
+    std::stack<int> pendientes;
+    std::vector<bool> visitados(nodos.size(), false);
+    std::vector<int> resultado;
+
+    pendientes.push(inicio);
+    visitados[inicio] = true;
+
+    while (!pendientes.empty()){
+        int actual = pendientes.top();
+        pendientes.pop();
+
+        resultado.push_back(nodos[actual].id);
+
+        for (const Conexion& conexion : adyacencias[actual]){
+            if (!conexion.abierta) {
+                continue;
+            }
+
+            int siguiente = buscarIndice(conexion.destino);
+
+            if (siguiente == -1 || visitados[siguiente]){
+                continue;
+            }
+
+            visitados[siguiente] = true;
+            pendientes.push(siguiente);
+        }
+    }
+
+    return resultado;
+}
+
+const std::vector<Grafo::Nodo>& Grafo::obtenerNodos() const {
+    return nodos;
+}
