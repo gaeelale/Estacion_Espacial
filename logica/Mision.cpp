@@ -78,7 +78,7 @@ vector<Mision> crearMisiones()
         1,
         "Sala de control",
         "Reiniciar computadora",
-        "Encuentra la tarjeta de acceso y reinicia la computadora.",
+        "Busca la tarjeta en Laboratorio y entregala en Sala de control para abrir Evacuacion.",
         70
     ));
 
@@ -141,7 +141,7 @@ vector<Mision> crearMisiones()
     return misiones;
 }
 
-// Seleccionar tres misiones aleatorias
+// Seleccionar Sala de control y tres misiones aleatorias
 vector<Mision> generarMisionesAleatorias()
 {
     vector<Mision> misiones = crearMisiones();
@@ -150,11 +150,11 @@ vector<Mision> generarMisionesAleatorias()
     static random_device rd;
     static mt19937 generador(rd());
 
-    // Mezclar las ocho misiones
-    shuffle(misiones.begin(), misiones.end(), generador);
+    // Mezclar las siete misiones opcionales
+    shuffle(misiones.begin() + 1, misiones.end(), generador);
 
-    // Conservar solamente las primeras tres
-    misiones.resize(3);
+    // Conservar la obligatoria y tres aleatorias
+    misiones.resize(4);
 
     return misiones;
 }

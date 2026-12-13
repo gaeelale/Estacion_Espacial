@@ -134,6 +134,9 @@ void Alien::iniciar(const Jugador& jugador, int zona, const Mapa& mapa){
     const float alto = 12.0f;
 
     bool posicionEncontrada = false;
+    auto fueraDeEvacuacion = [&](float px, float py) {
+        return mapa.obtenerHabitacionEn(px + 24, py + 40) != 1760;
+    };
 
     // Dividir el mapa en ocho zonas
     int columnaZona = zona % 4;
@@ -152,7 +155,7 @@ void Alien::iniciar(const Jugador& jugador, int zona, const Mapa& mapa){
             candidatoX + TAM_ALIEN / 2 - jugador.obtenerX() - 16,
             candidatoY + TAM_ALIEN / 2 - jugador.obtenerY() - 16);
 
-        if (distanciaJugador >= 180 && mapa.puedeCaminar(
+        if (distanciaJugador >= 180 && fueraDeEvacuacion(candidatoX, candidatoY) && mapa.puedeCaminar(
                 candidatoX + offsetX, candidatoY + offsetY,
                 ancho, alto)){
             x = candidatoX;
@@ -176,7 +179,7 @@ void Alien::iniciar(const Jugador& jugador, int zona, const Mapa& mapa){
                     candidatoX + TAM_ALIEN / 2 - jugador.obtenerX() - 16,
                     candidatoY + TAM_ALIEN / 2 - jugador.obtenerY() - 16);
 
-                if (distanciaJugador >= 180 && mapa.puedeCaminar( // moverlo a 180px del jugador
+                if (distanciaJugador >= 180 && fueraDeEvacuacion(candidatoX, candidatoY) && mapa.puedeCaminar( // moverlo a 180px del jugador
                         candidatoX + offsetX, candidatoY + offsetY,
                         ancho, alto)){
                     x = candidatoX;

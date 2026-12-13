@@ -208,7 +208,7 @@ float Jugador::obtenerOxigeno() const
 // Comprobar si el jugador sigue vivo
 bool Jugador::estaVivo() const
 {
-    return salud > 0 && oxigeno > 0;
+    return salud > 0;
 }
 
 // Recoger un objeto y guardarlo en el inventario

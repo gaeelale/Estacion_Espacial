@@ -36,11 +36,11 @@ ObjetosEscenario::ObjetosEscenario()
 {
     objetos[0] = {1, 464, 400, false, nullptr};
     objetos[1] = {2, 1136, 624, false, nullptr};
-    objetos[2] = {3, 592, 336, false, nullptr};
+    objetos[2] = {3, 656, 656, false, nullptr};
     objetos[3] = {4, 848, 560, false, nullptr};
     objetos[4] = {5, 1232, 432, false, nullptr};
     objetos[5] = {6, 464, 688, false, nullptr};
-    objetos[6] = {7, 816, 336, false, nullptr};
+    objetos[6] = {7, 720, 432, false, nullptr};
     objetos[7] = {8, 1008, 528, false, nullptr};
     objetos[8] = {9, 1296, 496, false, nullptr};
     objetos[9] = {10, 656, 400, false, nullptr};

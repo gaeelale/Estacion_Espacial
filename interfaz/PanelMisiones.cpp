@@ -33,8 +33,8 @@ void PanelMisiones::dibujar(
     }
 
     // Colores del panel
-    ALLEGRO_COLOR fondo = al_map_rgb(32, 28, 50);
-    ALLEGRO_COLOR tarjeta = al_map_rgb(55, 48, 75);
+    ALLEGRO_COLOR fondo = al_map_rgb(25, 29, 48);
+    ALLEGRO_COLOR tarjeta = al_map_rgb(42, 46, 68);
     ALLEGRO_COLOR morado = al_map_rgb(216, 198, 239);
     ALLEGRO_COLOR blanco = al_map_rgb(245, 235, 255);
     ALLEGRO_COLOR verde = al_map_rgb(181, 217, 199);
@@ -42,8 +42,8 @@ void PanelMisiones::dibujar(
     ALLEGRO_COLOR amarillo = al_map_rgb(232, 208, 169);
 
     // Dimensiones y posicion del panel
-    float panelAncho = 520;
-    float panelAlto = 470;
+    float panelAncho = 680;
+    float panelAlto = 80 + 105 * misiones.size() + 80;
 
     float x = (ancho - panelAncho) / 2;
     float y = (alto - panelAlto) / 2;
@@ -51,7 +51,7 @@ void PanelMisiones::dibujar(
     // Oscurecer el escenario
     al_draw_filled_rectangle(
         0, 0, ancho, alto,
-        al_map_rgba(0, 0, 0, 150)
+        al_premul_rgba(0, 0, 0, 150)
     );
 
     // Fondo del panel
@@ -74,7 +74,7 @@ void PanelMisiones::dibujar(
     al_draw_text(
         fuente, morado,
         x + 20, y + 20,
-        0, "MISIONES ACTIVAS"
+        0, "GALAXY ESCAPE / REGISTRO DE MISIONES"
     );
 
     // Contar las misiones completadas
@@ -146,6 +146,7 @@ void PanelMisiones::dibujar(
             10, 10, tarjeta
         );
 
+        al_draw_filled_rounded_rectangle(x+24,posicionY+12,x+29,posicionY+83,2,2, mision.estaCompletada()?verde:(prioritaria?rosa:morado));
         // Resaltar la emergencia prioritaria
         if (prioritaria)
         {
@@ -210,7 +211,7 @@ void PanelMisiones::dibujar(
     {
         al_draw_text(
             fuente, verde,
-            x + panelAncho / 2, y + 405,
+            x + panelAncho / 2, y + panelAlto - 58,
             ALLEGRO_ALIGN_CENTER,
             "EVACUACION DESBLOQUEADA"
         );
@@ -219,7 +220,7 @@ void PanelMisiones::dibujar(
     {
         al_draw_text(
             fuente, rosa,
-            x + panelAncho / 2, y + 405,
+            x + panelAncho / 2, y + panelAlto - 58,
             ALLEGRO_ALIGN_CENTER,
             "EVACUACION BLOQUEADA"
         );
@@ -228,7 +229,7 @@ void PanelMisiones::dibujar(
     // Instrucciones
     al_draw_text(
         fuente, morado,
-        x + panelAncho / 2, y + 440,
+        x + panelAncho / 2, y + panelAlto - 27,
         ALLEGRO_ALIGN_CENTER,
         "[ M ] Cerrar panel"
     );

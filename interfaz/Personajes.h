@@ -19,6 +19,8 @@ private:
                             [DIRECCIONES]
                             [FOTOGRAMAS];
 
+    string nombresVisibles[TOTAL_PERSONAJES] = {"Milo", "Luna", "Biscuit", "Pipo", "Cosmo", "Mochi"};
+
     string nombres[TOTAL_PERSONAJES] = {
         "conejito",
         "gatito",

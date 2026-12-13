@@ -31,14 +31,33 @@ bool sobreBoton(int mx, int my, int x, int y, int w, int h)
     return mx >= x && mx <= x + w && my >= y && my <= y + h;
 }
 
+// Identidad visual y creditos: edita estos tres nombres.
+static const char* CREDITOS_EQUIPO[] = {"Gael", "Hosanna", "Alexandra"};
+static void textoGrande(ALLEGRO_FONT* f, const char* s, float x, float y, float escala, ALLEGRO_COLOR color) {
+    ALLEGRO_TRANSFORM anterior = *al_get_current_transform(), t;
+    al_identity_transform(&t); al_scale_transform(&t,escala,escala);
+    al_use_transform(&t); al_draw_text(f,color,x/escala,y/escala,ALLEGRO_ALIGN_CENTER,s);
+    al_use_transform(&anterior);
+}
+static void fondoGalaxia() {
+    al_clear_to_color(al_map_rgb(19,21,42));
+    for(int i=0;i<110;++i) {
+        float x=(i*137+31)%1200, y=(i*83+17)%800;
+        float brillo=0.5f+0.5f*std::sin(al_get_time()*1.5+i);
+        al_draw_filled_circle(x,y,i%9==0?2:1,al_map_rgb(100+int(90*brillo),110+int(80*brillo),165+int(70*brillo)));
+    }
+    al_draw_filled_circle(1050,160,86,al_map_rgb(65,65,111));
+    al_draw_ellipse(1050,160,125,30,al_map_rgb(158,145,205),3);
+    al_draw_filled_circle(130,620,45,al_map_rgb(62,96,115));
+}
+
 // Dibujar un boton
 void dibujarBoton(ALLEGRO_FONT *fuente, const char *texto, int x, int y, int w, int h, ALLEGRO_COLOR color)
 {
-    al_draw_filled_rounded_rectangle( x, y + 5, x + w, y + h + 5, 12, 12, al_map_rgb(10, 10, 20));
-
-    al_draw_filled_rounded_rectangle( x, y, x + w, y + h, 12, 12, color);
-
-    al_draw_text(fuente, al_map_rgb(35, 30, 55), x + w / 2, y + h / 2 - al_get_font_line_height(fuente) / 2, ALLEGRO_ALIGN_CENTER, texto);
+    al_draw_filled_rounded_rectangle(x,y+5,x+w,y+h+5,16,16,al_map_rgb(10,12,25));
+    al_draw_filled_rounded_rectangle(x,y,x+w,y+h,16,16,color);
+    al_draw_rounded_rectangle(x+3,y+3,x+w-3,y+h-3,13,13,al_map_rgb(245,238,255),1);
+    textoGrande(fuente,texto,x+w/2,y+h/2-8,2,al_map_rgb(35,30,55));
 }
 
 // Dibujar las barras de salud y oxigeno
@@ -69,10 +88,8 @@ void dibujarBarra(ALLEGRO_FONT *fuente,
 
     if (relleno > 0)
     {
-        al_draw_filled_rectangle(
-            x, y,
-            x + relleno, y + alto,
-            color);
+        al_draw_filled_rounded_rectangle(
+            x, y, x + relleno, y + alto, 4, 4, color);
     }
 
     al_draw_rounded_rectangle(
@@ -88,6 +105,30 @@ void dibujarBarra(ALLEGRO_FONT *fuente,
         x + ancho, y - 15,
         ALLEGRO_ALIGN_RIGHT,
         "%.0f%%", valor);
+}
+
+
+// Etiqueta flotante centrada en el punto de interaccion.
+static void etiquetaZona(ALLEGRO_FONT* fuente, float x, float y,
+                         const string& titulo, const string& estado,
+                         ALLEGRO_COLOR acento)
+{
+    float mitad = max(58.0f, 12.0f + 0.5f * max(
+        al_get_text_width(fuente, titulo.c_str()),
+        al_get_text_width(fuente, estado.c_str())));
+    float h = al_get_font_line_height(fuente);
+    float base = y - 22.0f + 2.0f * sin(al_get_time()*2.5);
+    float arriba = base - 2*h - 16;
+    al_draw_filled_rounded_rectangle(x-mitad, arriba+3, x+mitad, base+3,
+        7, 7, al_premul_rgba(12,13,26,150));
+    al_draw_filled_triangle(x-5,base-1,x+5,base-1,x,base+6,acento);
+    al_draw_filled_rounded_rectangle(x-mitad, arriba, x+mitad, base,
+        7, 7, al_map_rgb(32,33,55));
+    al_draw_rounded_rectangle(x-mitad, arriba, x+mitad, base,
+        7, 7, acento, 1);
+    al_draw_text(fuente, acento, x, arriba+5, ALLEGRO_ALIGN_CENTER, titulo.c_str());
+    al_draw_text(fuente, al_map_rgb(242,235,255), x, arriba+9+h,
+        ALLEGRO_ALIGN_CENTER, estado.c_str());
 }
 
 int iniciarMenu()
@@ -140,7 +181,7 @@ int iniciarMenu()
     }
 
     al_set_window_title(
-        ventana, "Estacion Espacial en Crisis");
+        ventana, "GALAXY ESCAPE");
 
     // Crear recursos
     ALLEGRO_FONT *fuente =
@@ -172,6 +213,16 @@ int iniciarMenu()
 
     // SISTEMA DE AUDIO
     ALLEGRO_SAMPLE* sonidoPaso = nullptr;
+    ALLEGRO_SAMPLE* efectos[18] = {};
+    const char* nombresAudio[] = {"sonidos/Click.wav", "sonidos/Seleccion.wav", "sonidos/Casilla.wav", "sonidos/Panel.wav", "sonidos/Recoger.wav", "sonidos/Consumible.wav", "sonidos/Mision.wav", "sonidos/Tarjeta.wav", "sonidos/Puerta.wav", "sonidos/Salud.wav", "sonidos/Alarma.wav", "sonidos/Cuenta.wav", "sonidos/Victoria.wav", "sonidos/Derrota.wav", "sonidos/Error.wav", "sonidos/Musica_Menu.wav", "sonidos/Ambiente.wav", "sonidos/Musica_Escape.wav"};
+    auto sonar = [&](int i) { if (efectos[i]) al_play_sample(efectos[i], 0.45f, 0, 1, ALLEGRO_PLAYMODE_ONCE, nullptr); };
+    ALLEGRO_SAMPLE_INSTANCE* fondo = nullptr;
+    int fondoActual = -1;
+    ALLEGRO_SAMPLE* oxigenoBajo = nullptr;
+    ALLEGRO_SAMPLE* oxigenoCritico = nullptr;
+    int ticksAlerta = 0;
+    int nivelAnterior = 0;
+    bool aviso50 = false;
 
     double ultimoPaso = -1.0;
 
@@ -182,6 +233,9 @@ int iniciarMenu()
     {
         sonidoPaso =
             al_load_sample("sonidos/Paso_Metal.wav");
+        for (int i=0; i<18; ++i) efectos[i] = al_load_sample(nombresAudio[i]);
+        oxigenoBajo = al_load_sample("sonidos/Oxigeno_Bajo.wav");
+        oxigenoCritico = al_load_sample("sonidos/Oxigeno_Critico.wav");
     }
 
     if (!sonidoPaso)
@@ -276,6 +330,8 @@ int iniciarMenu()
             // 3 = Escenario del videojuego
 
             int pantalla = 0;
+            double ultimoSalud = -100;
+            int ultimoSegundo = -1;
             // 4 = Victoria, 5 = Derrota
             double limiteEscape = 0;
             const float puertaX = 976, puertaY = 336;
@@ -316,6 +372,8 @@ int iniciarMenu()
                 ALLEGRO_EVENT evento;
 
                 al_wait_for_event(cola, &evento);
+                int pantallaAnterior = pantalla;
+                const bool escapeYaActivo = limiteEscape > 0;
 
                 // Cerrar ventana
                 if (evento.type ==
@@ -382,7 +440,7 @@ int iniciarMenu()
                                     seleccionado),
                                 seleccionado);
 
-                            // Generar tres misiones
+                            // Generar una mision obligatoria y tres misiones
                             // aleatorias sin repetir
                             misiones =
                                 generarMisionesAleatorias();
@@ -407,6 +465,7 @@ int iniciarMenu()
                             }
 
                             // Reiniciar objetos
+                            mapa.establecerPuertasAbiertas(false);
                             objetosEscenario.reiniciar(misiones);
                             limiteEscape = 0;
 
@@ -431,8 +490,13 @@ int iniciarMenu()
                             // Reiniciar inventario
                             inventarioVisual.seleccionar(0);
 
-                            // Reiniciar sonido de pasos
+                            // Reiniciar sonidos y alertas
                             ultimoPaso = -1.0;
+                            ultimoSalud = -100;
+                            ultimoSegundo = -1;
+                            ticksAlerta = 0;
+                            nivelAnterior = 0;
+                            aviso50 = false;
 
                             // Entrar al videojuego
                             pantalla = 3;
@@ -480,11 +544,13 @@ int iniciarMenu()
 
                     if (objetosEscenario.recoger(jugador))
                     {
+                        sonar(4);
                         cout << "Objeto guardado en inventario"
                              << endl;
                     }
                     else
                     {
+                        sonar(14);
                         cout << "No se pudo recoger el objeto"
                              << endl;
                     }
@@ -503,6 +569,7 @@ int iniciarMenu()
                     int tecla =
                         evento.keyboard.keycode;
 
+                    int casillaAnterior = inventarioVisual.obtenerSeleccionado();
                     // Seleccionar casillas del 1 al 5
                     if (tecla >= ALLEGRO_KEY_1 &&
                         tecla <= ALLEGRO_KEY_5)
@@ -521,6 +588,7 @@ int iniciarMenu()
                     if (tecla == ALLEGRO_KEY_R)
                         inventarioVisual.seleccionar(inventarioVisual.obtenerSeleccionado() + 1);
 
+                    if (casillaAnterior != inventarioVisual.obtenerSeleccionado()) sonar(2);
                     // Entregar todos los requisitos de una mision cercana.
                     if (tecla == ALLEGRO_KEY_G)
                     {
@@ -529,11 +597,16 @@ int iniciarMenu()
                             if (m.entregar(jugador.obtenerInventario(),
                                 jugador.obtenerX() + 16, jugador.obtenerY() + 26))
                             {
+                                sonar(6);
                                 emergencias.eliminar(m.obtenerId());
+                                if (m.obtenerId() == 1) {
+                                    mapa.establecerPuertasAbiertas(true);
+                                    sonar(7); sonar(8);
+                                }
                                 if (todasCompletadas(misiones))
                                 {
                                     limiteEscape = al_get_time() + tiempoEscape;
-                                    continue;
+                                    sonar(10);
                                 }
                                 break;
                             }
@@ -552,15 +625,15 @@ int iniciarMenu()
                             for (const Mision& m : misiones)
                                 if (!m.estaCompletada() && m.requiereObjeto(id)) reservado = true;
                             if (!reservado && (id == 4 || id == 5))
-                                jugador.utilizarObjeto(id);
+                                if (jugador.utilizarObjeto(id)) sonar(5);
                         }
                     }
                 }
 
-                // Escapar solo despues de completar las tres misiones.
+                // Escapar solo despues de completar todas las misiones.
                 if (evento.type == ALLEGRO_EVENT_KEY_DOWN &&
                     evento.keyboard.keycode == ALLEGRO_KEY_G && pantalla == 3 &&
-                    jugador.estaVivo() && limiteEscape > al_get_time())
+                    jugador.estaVivo() && escapeYaActivo && mapa.estanPuertasAbiertas() && limiteEscape > al_get_time())
                 {
                     float dx = jugador.obtenerX() + 16 - puertaX;
                     float dy = jugador.obtenerY() + 26 - puertaY;
@@ -591,6 +664,7 @@ int iniciarMenu()
                         {
                             al_stop_samples();
                         }
+                        sonar(3);
                     }
 
                     // Regresar con ESC
@@ -728,8 +802,32 @@ int iniciarMenu()
                         if (jugador.estaVivo())
                         {
                             // Disminuir oxigeno
-                            jugador.reducirOxigeno(
-                                0.00005556f);
+                            jugador.reducirOxigeno(100.0f / (600.0f * 60.0f));
+                            if (jugador.obtenerSalud() <= 25 && al_get_time()-ultimoSalud >= 8) { sonar(9); ultimoSalud = al_get_time(); }
+                            float oxigeno = jugador.obtenerOxigeno();
+                            if (oxigeno <= 0.0f)
+                                jugador.recibirDanio(5.0f / 60.0f);
+
+                            // Alertas de oxigeno durante el juego activo.
+                            int nivel = oxigeno <= 10 ? 2 : (oxigeno <= 25 ? 1 : 0);
+                            if (oxigeno > 50) aviso50 = false;
+                            if (oxigeno <= 50 && !aviso50)
+                            {
+                                aviso50 = true;
+                                if (nivel == 0 && oxigenoBajo)
+                                    al_play_sample(oxigenoBajo, 0.6f, 0, 1, ALLEGRO_PLAYMODE_ONCE, nullptr);
+                            }
+                            if (nivel != nivelAnterior) ticksAlerta = 0;
+                            if (nivel > 0)
+                            {
+                                if (ticksAlerta == 0)
+                                {
+                                    ALLEGRO_SAMPLE* alerta = nivel == 2 ? oxigenoCritico : oxigenoBajo;
+                                    if (alerta) al_play_sample(alerta, 0.6f, 0, 1, ALLEGRO_PLAYMODE_ONCE, nullptr);
+                                }
+                                ticksAlerta = (ticksAlerta + 1) % (nivel == 2 ? 180 : 600);
+                            }
+                            nivelAnterior = nivel;
 
                             // Actualizar movimiento,
                             // animaciones y sonidos del alien
@@ -750,6 +848,10 @@ int iniciarMenu()
                         ultimoPaso = -1.0;
                     }
 
+                    if (pantalla == 3 && limiteEscape > 0) {
+                        int restante = (int)ceil(limiteEscape-al_get_time());
+                        if (restante > 0 && restante <= 10 && restante != ultimoSegundo) { sonar(11); ultimoSegundo = restante; }
+                    }
                     // Limpiar pantalla
                     al_clear_to_color(
                         al_map_rgb(25, 24, 47));
@@ -760,37 +862,14 @@ int iniciarMenu()
 
                     if (pantalla == 0)
                     {
-                        ALLEGRO_TRANSFORM transformacion;
-
-                        al_identity_transform(
-                            &transformacion);
-
-                        al_scale_transform(
-                            &transformacion, 4, 4);
-
-                        al_use_transform(
-                            &transformacion);
-
-                        al_draw_text(
-                            fuente,
-                            al_map_rgb(220, 200, 250),
-                            150, 30,
-                            ALLEGRO_ALIGN_CENTER,
-                            "ESTACION ESPACIAL");
-
-                        al_draw_text(
-                            fuente,
-                            al_map_rgb(245, 180, 210),
-                            150, 45,
-                            ALLEGRO_ALIGN_CENTER,
-                            "EN CRISIS");
-
-                        al_identity_transform(
-                            &transformacion);
-
-                        al_use_transform(
-                            &transformacion);
-
+                        fondoGalaxia();
+                        textoGrande(fuente,"GALAXY",600,65,6,al_map_rgb(224,214,255));
+                        textoGrande(fuente,"ESCAPE",600,130,6,al_map_rgb(177,232,196));
+                        al_draw_text(fuente,al_map_rgb(218,213,239),600,210,ALLEGRO_ALIGN_CENTER,"REPARA LA NAVE. REUNE A TU TRIPULACION. ESCAPA.");
+                        for(int i=0;i<6;++i) {
+                            float px= i<3 ? 105+i*85 : 855+(i-3)*85;
+                            personajes.dibujarPersonaje(i,0,0,px,365+float(std::sin(al_get_time()*2+i)*12),80,80);
+                        }
                         // Boton jugar
                         dibujarBoton(
                             fuente,
@@ -825,6 +904,7 @@ int iniciarMenu()
                     // SELECCION DE PERSONAJES
                     else if (pantalla == 1)
                     {
+                        fondoGalaxia();
                         personajes.dibujarSeleccion(fuente, mx, my);
                     }
 
@@ -834,26 +914,14 @@ int iniciarMenu()
 
                     else if (pantalla == 2)
                     {
-                        al_draw_text(
-                            fuente,
-                            al_map_rgb(255, 255, 255),
-                            600, 200,
-                            ALLEGRO_ALIGN_CENTER,
-                            "CREDITOS");
-
-                        al_draw_text(
-                            fuente,
-                            al_map_rgb(200, 200, 230),
-                            600, 300,
-                            ALLEGRO_ALIGN_CENTER,
-                            "Proyecto Final - Estructuras de Datos II");
-
-                        al_draw_text(
-                            fuente,
-                            al_map_rgb(200, 200, 230),
-                            600, 350,
-                            ALLEGRO_ALIGN_CENTER,
-                            "Ingenieria en Sistemas Computacionales");
+                        fondoGalaxia();
+                        textoGrande(fuente,"CREDITOS",600,95,4,al_map_rgb(224,214,255));
+                        al_draw_filled_rounded_rectangle(280,180,920,550,22,22,al_map_rgb(39,43,68));
+                        al_draw_text(fuente,al_map_rgb(177,232,196),600,210,ALLEGRO_ALIGN_CENTER,"DESARROLLADO POR");
+                        for(int i=0;i<3;++i)
+                            textoGrande(fuente,CREDITOS_EQUIPO[i],600,255+i*55,2,al_map_rgb(245,235,255));
+                        al_draw_text(fuente,al_map_rgb(215,205,240),600,450,ALLEGRO_ALIGN_CENTER,"Programacion II / Estructuras de Datos II");
+                        al_draw_text(fuente,al_map_rgb(215,205,240),600,480,ALLEGRO_ALIGN_CENTER,"Ingenieria en Sistemas Computacionales - UAA");
                     }
  
                     // ESCENARIO DEL VIDEOJUEGO
@@ -878,25 +946,6 @@ int iniciarMenu()
 
                         mapa.dibujar();
 
-                        // Puntos de entrega provisionales de misiones activas.
-                        for (const Mision& m : misiones)
-                        {
-                            if (m.estaCompletada()) continue;
-                            float x = m.obtenerDestinoX(), y = m.obtenerDestinoY();
-                            if (std::hypot(jugador.obtenerX()+16-x, jugador.obtenerY()+26-y) > 180) continue;
-                            al_draw_filled_circle(x, y, 14, al_premul_rgba(150, 220, 180, 80));
-                            al_draw_circle(x, y, 14, al_map_rgb(150, 220, 180), 2);
-                            al_draw_text(fuente, al_map_rgb(230, 250, 235), x, y - 48,
-                                ALLEGRO_ALIGN_CENTER, m.obtenerZona().c_str());
-                            al_draw_text(fuente, al_map_rgb(230, 250, 235), x, y - 5,
-                                ALLEGRO_ALIGN_CENTER, "G");
-                        }
-                        // Compuerta provisional de evacuacion.
-                        al_draw_filled_rounded_rectangle(puertaX-15, puertaY-14,
-                            puertaX+15, puertaY+14, 6, 6,
-                            limiteEscape > 0 ? al_map_rgb(120,210,160) : al_map_rgb(110,110,130));
-                        al_draw_text(fuente, al_map_rgb(255,255,255), puertaX, puertaY-25,
-                            ALLEGRO_ALIGN_CENTER, limiteEscape > 0 ? "G: ESCAPAR" : "CERRADA");
                         // Dibujar objetos
                         objetosEscenario.dibujar();
 
@@ -908,6 +957,41 @@ int iniciarMenu()
 
                         // Dibujar jugador
                         jugador.dibujar(personajes);
+
+                        // Una sola etiqueta cercana evita textos superpuestos.
+                        float px = jugador.obtenerX()+16, py = jugador.obtenerY()+26;
+                        float distanciaSalida = std::hypot(px-puertaX, py-puertaY);
+                        const Mision* cercana = nullptr;
+                        float distancia = 145.0f;
+                        for (const Mision& m : misiones)
+                        {
+                            if (m.estaCompletada()) continue;
+                            if (m.obtenerId()==8 && !mapa.estanPuertasAbiertas()) continue;
+                            float d = std::hypot(px-m.obtenerDestinoX(), py-m.obtenerDestinoY());
+                            if (d < distancia) { distancia=d; cercana=&m; }
+                        }
+                        bool salidaActiva = limiteEscape > al_get_time() && mapa.estanPuertasAbiertas();
+                        if (distanciaSalida <= 145.0f &&
+                            (!cercana || distanciaSalida < distancia ||
+                             (salidaActiva && distanciaSalida <= distancia)))
+                        {
+                            etiquetaZona(fuente, puertaX, puertaY, "EVACUACION",
+                                salidaActiva ? (distanciaSalida <= 40 ? "[ G ] Escapar" : "Acercate a la salida")
+                                : (!mapa.estanPuertasAbiertas() ? "CERRADA - Falta tarjeta" : "Completa las misiones"),
+                                salidaActiva ? al_map_rgb(177,232,196) : al_map_rgb(237,169,186));
+                        }
+                        else if (cercana)
+                        {
+                            int total = (int)cercana->obtenerRequisitos().size();
+                            int objetos = cercana->contarObjetos(jugador.obtenerInventario());
+                            bool lista = total > 0 && objetos == total;
+                            string estado = lista ? (distancia <= 40 ? "[ G ] Entregar" : "Acercate para entregar")
+                                : "Objetos: " + to_string(objetos) + "/" + to_string(total);
+                            etiquetaZona(fuente, cercana->obtenerDestinoX(), cercana->obtenerDestinoY(),
+                                cercana->obtenerNombre(), estado,
+                                lista ? al_map_rgb(177,232,196) : al_map_rgb(224,205,160));
+                        }
+
 
                         ALLEGRO_TRANSFORM transformacionHUD;
                         al_identity_transform(&transformacionHUD);
@@ -926,7 +1010,7 @@ int iniciarMenu()
                             al_map_rgb(220, 200, 250),
                             600, 25,
                             ALLEGRO_ALIGN_CENTER,
-                            "ESTACION ESPACIAL");
+                            "GALAXY ESCAPE");
 
                         al_draw_text(
                             fuente,
@@ -978,12 +1062,13 @@ int iniciarMenu()
 
                     if (pantalla == 4 || pantalla == 5)
                     {
+                        fondoGalaxia();
                         ALLEGRO_TRANSFORM t;
                         al_identity_transform(&t);
                         al_scale_transform(&t, 4, 4);
                         al_use_transform(&t);
                         al_draw_text(fuente, pantalla == 4 ? al_map_rgb(181,217,199) : al_map_rgb(237,169,186),
-                            150, 65, ALLEGRO_ALIGN_CENTER, pantalla == 4 ? "VICTORIA!" : "DERROTA");
+                            150, 65, ALLEGRO_ALIGN_CENTER, pantalla == 4 ? "MISION CUMPLIDA!" : "MISION FALLIDA");
                         al_identity_transform(&t);
                         al_use_transform(&t);
                         al_draw_text(fuente, al_map_rgb(245,235,255), 600, 350, ALLEGRO_ALIGN_CENTER,
@@ -1010,7 +1095,7 @@ int iniciarMenu()
                             al_map_rgb(170, 165, 195),
                             600, 760,
                             ALLEGRO_ALIGN_CENTER,
-                            "Version 0.2");
+                            "GALAXY ESCAPE / Version 0.3");
                     }
 
                     // PANEL DE MISIONES
@@ -1029,6 +1114,25 @@ int iniciarMenu()
                     // Actualizar pantalla
                     al_flip_display();
                 }
+                if (pantalla != pantallaAnterior) {
+                    if (pantalla == 4) sonar(12);
+                    else if (pantalla == 5) sonar(13);
+                    else if (pantalla == 3) sonar(1);
+                    else sonar(0);
+                }
+                int deseado = pantalla == 3 ? (limiteEscape > 0 ? 17 : 16) : (pantalla < 3 ? 15 : -1);
+                if (deseado != fondoActual) {
+                    if (fondo) { al_destroy_sample_instance(fondo); fondo = nullptr; }
+                    fondoActual = deseado;
+                    if (deseado >= 0 && efectos[deseado]) {
+                        fondo = al_create_sample_instance(efectos[deseado]);
+                        if (fondo) {
+                            al_set_sample_instance_playmode(fondo, ALLEGRO_PLAYMODE_LOOP);
+                            al_set_sample_instance_gain(fondo, 0.18f);
+                            if (al_attach_sample_instance_to_mixer(fondo, al_get_default_mixer())) al_play_sample_instance(fondo);
+                        }
+                    }
+                }
             }
 
             // Detener temporizador
@@ -1040,6 +1144,7 @@ int iniciarMenu()
     }
 
 
+    if (fondo) al_destroy_sample_instance(fondo);
     // LIBERAR RECURSOS DE AUDIO
     if (al_is_audio_installed())
     {
@@ -1050,6 +1155,9 @@ int iniciarMenu()
     {
         al_destroy_sample(sonidoPaso);
     }
+    for (auto efecto : efectos) if (efecto) al_destroy_sample(efecto);
+    if (oxigenoBajo) al_destroy_sample(oxigenoBajo);
+    if (oxigenoCritico) al_destroy_sample(oxigenoCritico);
 
     if (al_is_audio_installed())
     {

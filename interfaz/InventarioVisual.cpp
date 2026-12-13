@@ -142,7 +142,7 @@ void InventarioVisual::dibujar(
             x, y,
             x + tamanio, y + tamanio,
             8, 8,
-            i == seleccionado ? al_premul_rgba(115, 75, 110, 230) : al_premul_rgba(65, 60, 85, 190)
+            i == seleccionado ? al_premul_rgba(67, 96, 105, 240) : al_premul_rgba(42, 46, 68, 220)
         );
 
         // Resaltar la casilla seleccionada
@@ -152,7 +152,7 @@ void InventarioVisual::dibujar(
                 x, y,
                 x + tamanio, y + tamanio,
                 8, 8,
-                al_map_rgb(245, 180, 220),
+                al_map_rgb(177, 232, 196),
                 3
             );
         }
