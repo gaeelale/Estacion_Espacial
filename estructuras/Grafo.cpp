@@ -65,3 +65,21 @@ void Grafo::establecerConexion(int id1, int id2, bool abierta){
         }
     }
 }
+
+// grafo del mapa
+void Grafo::inicializarEstacion(){
+    agregarNodo(0, "Sala de control", true);
+    agregarNodo(1, "Comunicaciones", true);
+    agregarNodo(2, "Laboratorio", true);
+    agregarNodo(3, "Oxigeno", true);
+    agregarNodo(4, "Almacen", true);
+    agregarNodo(5, "Reactor", true);
+    agregarNodo(6, "Enfermeria", true);
+    agregarNodo(7, "Evacuacion", true);
+
+    agregarNodo(8, "I1", false);
+    agregarNodo(9, "I2", false);
+    agregarNodo(10, "I3", false);
+    agregarNodo(11, "I4", false);
+    agregarNodo(12, "I5", false);
+}
