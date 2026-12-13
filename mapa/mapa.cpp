@@ -6,6 +6,11 @@
 
 Mapa::Mapa(){
     imagen = nullptr;
+    puertaCerrada = nullptr;
+    puertaAbierta = nullptr;
+
+    puertasAbiertas = false;
+
     escala = 1.0;
     offsetX = 0.0;
     offsetY = 0.0;
@@ -33,6 +38,9 @@ bool Mapa::cargar(const char* rutaImagen, const char* rutaTMX,
         std::cout << "No se pudo cargar la imagen del mapa!" << std::endl;
         return false;
     }
+
+    puertaCerrada = al_load_bitmap("mapa/puertaCerrada.png");
+    puertaAbierta = al_load_bitmap("mapa/puertaAbierta.png");
 
     float anchoMapa = al_get_bitmap_width(imagen);
     float altoMapa = al_get_bitmap_height(imagen);
@@ -196,6 +204,19 @@ void Mapa::dibujar(){
                           al_get_bitmap_width(imagen) * escala,
                           al_get_bitmap_height(imagen) * escala,
                           0);
+
+    ALLEGRO_BITMAP* puertas = puertasAbiertas
+        ? puertaAbierta
+        : puertaCerrada;
+    
+    if (puertas){
+        al_draw_scaled_bitmap(puertas, 0, 0,
+        al_get_bitmap_width(puertas),
+        al_get_bitmap_height(puertas),
+        offsetX, offsetY,
+        al_get_bitmap_width(puertas) * escala,
+        al_get_bitmap_height(puertas) * escala, 0);
+    }
 }
 
 bool Mapa::puedeCaminar(float x, float y, float ancho, float alto) const {
@@ -213,6 +234,14 @@ bool Mapa::puedeCaminar(float x, float y, float ancho, float alto) const {
 
             if (colisiones[fila][columna] == 0){
                 return false;
+            }
+
+            if (!puertasAbiertas){
+                for (int i = 0; i < 6; i++){
+                    if (fila == puertas[i][0] && columna == puertas[i][1]){
+                        return false;
+                    }
+                }
             }
         }
     }
@@ -258,4 +287,12 @@ float Mapa::obtenerAltoDibujado() const {
     }
 
     return al_get_bitmap_height(imagen) * escala;
+}
+
+void Mapa::establecerPuertasAbiertas(bool estado){
+    puertasAbiertas = estado;
+}
+
+bool Mapa::estanPuertasAbiertas() const {
+    return puertasAbiertas;
 }
