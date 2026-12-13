@@ -172,6 +172,8 @@ int iniciarMenu()
 
     // SISTEMA DE AUDIO
     ALLEGRO_SAMPLE* sonidoPaso = nullptr;
+    ALLEGRO_SAMPLE* sonidoRecoger = nullptr;
+    ALLEGRO_SAMPLE* sonidoEntregar = nullptr;
 
     double ultimoPaso = -1.0;
 
@@ -182,13 +184,21 @@ int iniciarMenu()
     {
         sonidoPaso =
             al_load_sample("sonidos/Paso_Metal.wav");
+
+        sonidoRecoger =
+            al_load_sample("sonidos/Recoger_Objeto.wav");
+
+        sonidoEntregar =
+        al_load_sample("sonidos/Entregar_Objeto.wav");
     }
+
 
     if (!sonidoPaso)
     {
         cout << "No se pudo cargar el sonido de pasos"
              << endl;
     }
+    
 
     int resultado = 0;
 
@@ -480,8 +490,17 @@ int iniciarMenu()
 
                     if (objetosEscenario.recoger(jugador))
                     {
-                        cout << "Objeto guardado en inventario"
-                             << endl;
+                        cout << "Objeto guardado en inventario" << endl;
+
+                        if (sonidoRecoger){
+                            al_play_sample(
+                                sonidoRecoger,
+                                0.7f,
+                                0.0f,
+                                1.0f,
+                                ALLEGRO_PLAYMODE_ONCE,
+                                nullptr);
+                        }
                     }
                     else
                     {
@@ -530,6 +549,18 @@ int iniciarMenu()
                                 jugador.obtenerX() + 16, jugador.obtenerY() + 26))
                             {
                                 emergencias.eliminar(m.obtenerId());
+
+                                if (sonidoEntregar)
+                                {
+                                    al_play_sample(
+                                        sonidoEntregar,
+                                        0.7f,
+                                        0.0f,
+                                        1.0f,
+                                        ALLEGRO_PLAYMODE_ONCE,
+                                        nullptr);
+                                }
+
                                 if (todasCompletadas(misiones))
                                 {
                                     limiteEscape = al_get_time() + tiempoEscape;
@@ -1049,6 +1080,16 @@ int iniciarMenu()
     if (sonidoPaso)
     {
         al_destroy_sample(sonidoPaso);
+    }
+
+    if (sonidoRecoger)
+    {
+        al_destroy_sample(sonidoRecoger);
+    }
+
+    if (sonidoEntregar)
+    {
+        al_destroy_sample(sonidoEntregar);
     }
 
     if (al_is_audio_installed())
