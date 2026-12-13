@@ -108,6 +108,63 @@ void Grafo::inicializarEstacion(){
     // conexiones de I5
     conectarNodos(4, 12);            // Almacen - I5
 
-    // conexion directa entre Almacen y Sala de control
-    conectarNodos(4, 0);
+    // conexiones directas
+    conectarNodos(4, 0);             // Almacen - Sala de control
+    conectarNodos(3, 5);             // Oxigeno - Reactor
+}
+
+// BFS: buscar la ruta con menos conexiones
+std::vector<int> Grafo::buscarRutaBFS(int origen, int destino) const {
+    int inicio = buscarIndice(origen);
+    int fin = buscarIndice(destino);
+
+    if (inicio == -1 || fin == -1){
+        return {};
+    }
+
+    std::queue<int> pendientes;
+    std::vector<bool> visitados(nodos.size(), false);
+    std::vector<int> anterior(nodos.size(), -1);
+
+    pendientes.push(inicio);
+    visitados[inicio] = true;
+
+    while (!pendientes.empty()){
+        int actual = pendientes.front();
+        pendientes.pop();
+
+        if (actual == fin){
+            break;
+        }
+
+        for (const Conexion& conexion : adyacencias[actual]){
+            if (!conexion.abierta){
+                continue;
+            }
+
+            int siguiente = buscarIndice(conexion.destino);
+
+            if (siguiente == -1 || visitados[siguiente]){
+                continue;
+            }
+
+            visitados[siguiente] = true;
+            anterior[siguiente] = actual;
+            pendientes.push(siguiente);
+        }
+    }
+
+    if (!visitados[fin]){
+        return {};
+    }
+
+    std::vector<int> ruta;
+
+    for (int actual = fin; actual != -1; actual = anterior[actual]){
+        ruta.push_back(nodos[actual].id);
+    }
+
+    std::reverse(ruta.begin(), ruta.end());
+
+    return ruta;
 }
