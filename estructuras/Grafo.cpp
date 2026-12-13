@@ -68,6 +68,9 @@ void Grafo::establecerConexion(int id1, int id2, bool abierta){
 
 // grafo del mapa
 void Grafo::inicializarEstacion(){
+    nodos.clear();
+    adyacencias.clear();
+
     agregarNodo(0, "Sala de control", true);
     agregarNodo(1, "Comunicaciones", true);
     agregarNodo(2, "Laboratorio", true);
@@ -82,4 +85,29 @@ void Grafo::inicializarEstacion(){
     agregarNodo(10, "I3", false);
     agregarNodo(11, "I4", false);
     agregarNodo(12, "I5", false);
+
+    //conexiones de I1
+    conectarNodos(3, 8);             // Oxigeno - I1
+    conectarNodos(1, 8);             // Comunicaciones - I1
+    conectarNodos(7, 8, false);      // Evacuacion - I1 (cerrada)
+
+    // conexiones de I2
+    conectarNodos(5, 9);             // Reactor - I2
+    conectarNodos(2, 9);             // Laboratorio - I2
+    conectarNodos(9, 12);            // I2 - I5
+
+    // conexiones de I3
+    conectarNodos(7, 10, false);     // Evacuacion - I3 (cerrada)
+    conectarNodos(0, 10);            // Sala de control - I3
+    conectarNodos(10, 11);           // I3 - I4
+
+    // conexiones de I4
+    conectarNodos(6, 11);            // Enfermeria - I4
+    conectarNodos(11, 12);           // I4 - I5
+
+    // conexiones de I5
+    conectarNodos(4, 12);            // Almacen - I5
+
+    // conexion directa entre Almacen y Sala de control
+    conectarNodos(4, 0);
 }
