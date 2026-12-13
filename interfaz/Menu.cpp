@@ -214,7 +214,7 @@ int iniciarMenu()
     // SISTEMA DE AUDIO
     ALLEGRO_SAMPLE* sonidoPaso = nullptr;
     ALLEGRO_SAMPLE* efectos[18] = {};
-    const char* nombresAudio[] = {"sonidos/Click.wav", "sonidos/Seleccion.wav", "sonidos/Casilla.wav", "sonidos/Panel.wav", "sonidos/Recoger.wav", "sonidos/Consumible.wav", "sonidos/Mision.wav", "sonidos/Tarjeta.wav", "sonidos/Puerta.wav", "sonidos/Salud.wav", "sonidos/Alarma.wav", "sonidos/Cuenta.wav", "sonidos/Victoria.wav", "sonidos/Derrota.wav", "sonidos/Error.wav", "sonidos/Musica_Menu.wav", "sonidos/Ambiente.wav", "sonidos/Musica_Escape.wav"};
+    const char* nombresAudio[] = {"sonidos/Click.wav", "sonidos/Seleccion.wav", "sonidos/Casilla.wav", "sonidos/Panel.wav", "sonidos/Recoger_Objeto.wav", "sonidos/Consumible.wav", "sonidos/Entregar_Objeto.wav", "sonidos/Tarjeta.wav", "sonidos/Puerta.wav", "sonidos/Salud.wav", "sonidos/Alarma.wav", "sonidos/Cuenta.wav", "sonidos/Victoria.wav", "sonidos/Derrota.wav", "sonidos/Error.wav", "sonidos/Musica_Menu.wav", "sonidos/Ambiente.wav", "sonidos/Musica_Escape.wav"};
     auto sonar = [&](int i) { if (efectos[i]) al_play_sample(efectos[i], 0.45f, 0, 1, ALLEGRO_PLAYMODE_ONCE, nullptr); };
     ALLEGRO_SAMPLE_INSTANCE* fondo = nullptr;
     int fondoActual = -1;
