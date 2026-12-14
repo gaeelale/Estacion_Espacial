@@ -16,6 +16,7 @@ private:
 
     int colisiones[FILAS][COLUMNAS];
     int habitaciones[FILAS][COLUMNAS];
+    int intersecciones[FILAS][COLUMNAS];
 
     float escala, offsetX, offsetY;
 
@@ -51,6 +52,7 @@ public:
 
     int obtenerHabitacion(int fila, int columna) const;
     int obtenerHabitacionEn(float x, float y) const;
+    int obtenerNodoEn(float x, float y) const;
 };
 
 #endif
