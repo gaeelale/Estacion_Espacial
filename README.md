@@ -100,8 +100,12 @@ Entre las implementaciones principales se encuentran:
 
 ## Compilación y ejecución
 
-El proyecto utiliza **Allegro 5** y requiere tener configurado el compilador de C++ y las bibliotecas correspondientes.
+El proyecto utiliza **Allegro 5** y requiere tener configurado el compilador de C++ y las bibliotecas correspondientes. Además de tener:
 
+- MSYS2 con el entorno UCRT64
+- Compilador GCC/G++
+
+Bibliotecas:
 - Allegro Font
 - Allegro Audio
 - Allegro Audio Codec
