@@ -216,14 +216,3 @@ void ObjetosEscenario::liberar()
         }
     }
 }
-// Mostrar exclusivamente los requisitos de las misiones activas.
-void ObjetosEscenario::reiniciar(const vector<Mision>& misiones)
-{
-    for (int i = 0; i < CANTIDAD; i++)
-    {
-        bool necesario = false;
-        for (const Mision& m : misiones)
-            if (m.requiereObjeto(objetos[i].identificador)) necesario = true;
-        objetos[i].recogido = !necesario;
-    }
-}
