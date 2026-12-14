@@ -24,6 +24,7 @@ public:
 
     void alternar();
     void cerrar();
+    void reiniciar();
 
     bool estaAbierto() const;
 
