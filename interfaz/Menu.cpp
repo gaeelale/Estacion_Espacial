@@ -477,6 +477,7 @@ int iniciarMenu()
                             // Reiniciar objetos
                             mapa.establecerPuertasAbiertas(false);
                             grafo.inicializarEstacion();
+                            celular.reiniciar();
                             objetosEscenario.reiniciar(misiones);       
                             limiteEscape = 0;
 

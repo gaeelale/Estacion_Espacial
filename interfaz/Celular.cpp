@@ -34,6 +34,14 @@ void Celular::cerrar(){
     abierto = false;
 }
 
+void Celular::reiniciar() {
+    habitacionActual = -1;
+    destino = -1;
+
+    ruta.clear();
+    alcanzables.clear();
+}
+
 bool Celular::estaAbierto() const {
     return abierto;
 }
