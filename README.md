@@ -1,4 +1,4 @@
-# 🚀 Estación Espacial en Crisis
+# 🚀 GALAXY ESCAPE
 
 Videojuego **desarrollado en C++** para la materia **Estructuras de Datos II** y **Programación II**, correspondiente al semestre agosto-diciembre 2026.
 Universidad Autónoma de Aguascalientes.
