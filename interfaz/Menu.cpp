@@ -15,6 +15,8 @@
 #include "InventarioVisual.h"
 #include "../logica/Alien.h"
 #include "../mapa/mapa.h"
+#include "../estructuras/Grafo.h"
+#include "Celular.h"
 #include <random>
 #include <cstdlib>
 #include <ctime>
@@ -257,6 +259,9 @@ int iniciarMenu()
         Jugador jugador;
         PanelMisiones panelMisiones;
 
+        Grafo grafo;
+        Celular celular;
+
         vector<Mision> misiones;
 
         Monticulo emergencias;
@@ -398,6 +403,11 @@ int iniciarMenu()
                     mx = evento.mouse.x;
                     my = evento.mouse.y;
 
+                    // Abrir o cerrar el celular de navegacion
+                    if (pantalla == 3){
+                        celular.procesarClick(mx, my, grafo);
+                    }
+
                     // Menu principal
                     if (pantalla == 0)
                     {
@@ -466,7 +476,8 @@ int iniciarMenu()
 
                             // Reiniciar objetos
                             mapa.establecerPuertasAbiertas(false);
-                            objetosEscenario.reiniciar(misiones);
+                            grafo.inicializarEstacion();
+                            objetosEscenario.reiniciar(misiones);       
                             limiteEscape = 0;
 
                             // INICIAR AL ALIEN VERDE
@@ -602,6 +613,8 @@ int iniciarMenu()
                                 if (m.obtenerId() == 1) {
                                     mapa.establecerPuertasAbiertas(true);
                                     sonar(7); sonar(8);
+                                    grafo.establecerConexion(7, 8, true);
+                                    grafo.establecerConexion(7, 10, true);
                                 }
                                 if (todasCompletadas(misiones))
                                 {
@@ -702,8 +715,13 @@ int iniciarMenu()
                 // ACTUALIZACION DEL VIDEOJUEGO
                 // =====================================
 
-                if (evento.type == ALLEGRO_EVENT_TIMER)
-                {
+                if (evento.type == ALLEGRO_EVENT_TIMER){
+                    // actualizar informacion de navegacion
+                    if (pantalla == 3){
+                        int habitacionActual = mapa.obtenerNodoEn(jugador.obtenerX() + 16, jugador.obtenerY() + 16);
+
+                        celular.actualizar(habitacionActual, grafo);
+                    }
                     if (pantalla == 3 && (!jugador.estaVivo() ||
                         (limiteEscape > 0 && al_get_time() >= limiteEscape)))
                     {
@@ -1109,6 +1127,11 @@ int iniciarMenu()
                             jugador.obtenerInventario(),
                             ANCHO,
                             ALTO);
+                    }
+
+                    // celular de navegacion **
+                    if (pantalla == 3){
+                        celular.dibujar(grafo);
                     }
 
                     // Actualizar pantalla

@@ -24,7 +24,15 @@ Mapa::Mapa(){
 
     for (int i = 0; i < FILAS; i++){
         for (int j = 0; j < COLUMNAS; j++){
-            habitaciones[i][j] = 0;
+            // para q no corresponda a 0 = Sala de control
+            // casillas vacias
+            habitaciones[i][j] = -1;
+        }
+    }
+
+    for (int i = 0; i < FILAS; i++){
+        for (int j = 0; j < COLUMNAS; j++){
+            intersecciones[i][j] = -1;
         }
     }
 }
@@ -138,10 +146,7 @@ bool Mapa::cargar(const char* rutaImagen, const char* rutaTMX,
         return false;
     }
 
-    std::string datosHabitaciones =
-        contenido.substr(inicioHabitaciones,
-                         finHabitaciones - inicioHabitaciones);
-
+    std::string datosHabitaciones = contenido.substr(inicioHabitaciones, finHabitaciones - inicioHabitaciones);
     std::stringstream lecturaHabitaciones(datosHabitaciones);
 
     fila = 0; columna = 0;
@@ -164,7 +169,37 @@ bool Mapa::cargar(const char* rutaImagen, const char* rutaTMX,
             return false;
         }
 
-        habitaciones[fila][columna] = gid;
+        // GID de Tiled al ID del grafo
+        int idHabitacion = -1;
+
+        switch (gid){
+            case 1755:
+                idHabitacion = 0;     // Sala de control
+                break;
+            case 1752:
+                idHabitacion = 1;     // Comunicaciones
+                break;
+            case 1756:
+                idHabitacion = 2;     // Laboratorio
+                break;
+            case 1753:
+                idHabitacion = 3;     // Oxigeno
+                break;
+            case 1757:
+                idHabitacion = 4;     // Almacen
+                break;
+            case 1759:
+                idHabitacion = 5;     // Reactor
+                break;
+            case 1763:
+                idHabitacion = 6;     // Enfermeria
+                break;
+            case 1760:
+                idHabitacion = 7;     // Evacuacion
+                break;
+        }
+
+        habitaciones[fila][columna] = idHabitacion;
 
         columna++;
 
@@ -180,6 +215,65 @@ bool Mapa::cargar(const char* rutaImagen, const char* rutaTMX,
     }
 
     std::cout << "Habitaciones cargadas correctamente!" << std::endl;
+
+    // Cargar capa de intersecciones
+    size_t capaIntersecciones = contenido.find("name=\"Intersecciones\"");
+    size_t inicioIntersecciones = contenido.find("<data", capaIntersecciones);
+    
+    inicioIntersecciones = contenido.find(">", inicioIntersecciones) + 1;
+
+    size_t finIntersecciones = contenido.find("</data>", inicioIntersecciones);
+
+    std::string datosIntersecciones = contenido.substr(inicioIntersecciones, finIntersecciones - inicioIntersecciones);
+    std::stringstream lecturaIntersecciones(datosIntersecciones);
+
+    fila = 0, columna = 0;
+
+    while (std::getline(lecturaIntersecciones, valor, ',')){
+        if (valor.find_first_not_of(" \t\r\n") == std::string::npos){
+            continue;
+        }
+
+        std::stringstream convertir(valor);
+        
+        int gid = 0;
+        if (!(convertir >> gid)){
+            continue;
+        }
+
+        if (fila >= FILAS){
+            break;
+        }
+
+        int idInterseccion = -1;
+
+        switch (gid){
+            case 1754:
+                idInterseccion = 8;
+                break;
+            case 1758:
+                idInterseccion = 9;
+                break;
+            case 1762:
+                idInterseccion = 10;
+                break;
+            case 1766:
+                idInterseccion = 11;
+                break;
+            case 1765:
+                idInterseccion = 12;
+                break;
+        }
+
+        intersecciones[fila][columna] = idInterseccion;
+        columna++;
+        if (columna == COLUMNAS){
+            columna = 0;
+            fila++;
+        }
+    }
+
+    std::cout << "Intersecciones cargadas correctamente!" << std::endl;
 
     archivoTMX.close();
 
@@ -263,6 +357,27 @@ int Mapa::obtenerHabitacionEn(float x, float y) const {
     int fila = static_cast<int>(y / TAM_TILE);
 
     return obtenerHabitacion(fila, columna);
+}
+
+int Mapa::obtenerNodoEn(float x, float y) const {
+
+    int columna = static_cast<int>(x / TAM_TILE);
+    int fila = static_cast<int>(y / TAM_TILE);
+
+    if (fila < 0 || fila >= FILAS ||
+        columna < 0 || columna >= COLUMNAS){
+        return -1;
+    }
+
+    // esta dentro de una habitacion
+    int habitacion = habitaciones[fila][columna];
+
+    if (habitacion != -1){
+        return habitacion;
+    }
+
+    // esta en una interseccion
+    return intersecciones[fila][columna];
 }
 
 float Mapa::obtenerOffsetX() const {
