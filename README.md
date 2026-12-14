@@ -1,71 +1,95 @@
-# 🚀 Estación Espacial en Crisis
+# 🚀 GALAXY ESCAPE
 
-Videojuego **desarrollado en C++** para la materia **Estructuras de Datos II**, correspondiente al semestre agosto-diciembre 2026.
+Proyecto final integrador de Estructuras de Datos II y Programación II.
 
----
+Universidad Autónoma de Aguascalientes  
+Ingeniería en Sistemas Computacionales  
+Semestre agosto-diciembre 2026
 
 ## Descripción
 
-El jugador controla a un tripulante de una estación espacial que presenta diferentes fallas en sus sistemas. El objetivo es explorar las instalaciones, recolectar herramientas y materiales, completar las misiones de reparación y llegar a la zona de evacuación antes de perder los recursos necesarios.
+Galaxy Escape es un videojuego 2D desarrollado en C++ con Allegro 5. El jugador debe explorar una estación espacial, recolectar objetos, completar misiones, administrar sus recursos y llegar a la zona de evacuación.
 
-## Objetivo del juego
+## Características
 
-Reparar los sistemas principales de la estación espacial:
+- Menú principal y selección de personajes.
+- Ocho habitaciones interconectadas.
+- Misiones aleatorias.
+- Inventario y objetos utilizables.
+- Sistema de salud y oxígeno.
+- Enemigos y emergencias.
+- Celular de navegación.
+- Efectos de sonido y música.
+- Condiciones de victoria y derrota.
 
-- Restablecer el sistema de oxígeno.
-- Reparar el reactor de energía.
-- Restablecer las comunicaciones.
+## Estructuras de datos
 
-Una vez completadas las misiones, el jugador deberá llegar a la zona de evacuación para ganar la partida.
-
-## Habitaciones
-
-El escenario estará compuesto por ocho habitaciones conectadas:
-
-1. Sala de control
-2. Laboratorio
-3. Almacén
-4. Enfermería
-5. Comunicaciones
-6. Oxígeno
-7. Reactor
-8. Evacuación
-
-## Tecnologías utilizadas
-
-| Tecnología | Descripción |
+| Estructura | Aplicación |
 |---|---|
-| C++ | Lenguaje de programación |
-| Allegro 5 | Biblioteca gráfica |
-| Visual Studio Code | Entorno de desarrollo |
-| Git | Control de versiones |
-| GitHub | Alojamiento del repositorio |
+| Grafo | Conexiones entre habitaciones |
+| Lista enlazada | Inventario |
+| Tabla hash | Búsqueda de objetos |
+| Montículo máximo | Prioridad de emergencias |
 
-## Estructuras de datos y algoritmos
+## Algoritmos
 
-El proyecto usa la implementación de las siguientes estructuras de datos y algoritmos:
+- BFS: búsqueda de rutas con el menor número de conexiones.
+- DFS: identificación de habitaciones alcanzables.
+
+## Programación II
+
+- Clases y encapsulamiento.
+- Herencia.
+- Polimorfismo.
+- Métodos y destructores virtuales.
+- Sobrecarga de constructores.
+- Sobrecarga de operadores.
+
+## Controles
+
+| Control | Acción |
+|---|---|
+| WASD | Movimiento |
+| E | Recoger objeto |
+| G | Entregar objeto |
+| F | Utilizar objeto |
+| Q / R | Cambiar objeto seleccionado |
+| M | Panel de misiones |
+| Clic en el celular | Abrir navegación |
+
+## Requisitos
+
+- Windows.
+- MSYS2 UCRT64.
+- Compilador g++.
+- Allegro 5.
+
+## Compilación
+
+Desde la carpeta principal del proyecto, ejecutar en PowerShell:
+
+```powershell
+$archivos = Get-ChildItem -Path Main.cpp, interfaz, logica, estructuras, mapa -Recurse -Filter *.cpp | Select-Object -ExpandProperty FullName
+
+g++ $archivos -o Estacion_Espacial.exe -IC:/msys64/ucrt64/include -LC:/msys64/ucrt64/lib -lallegro -lallegro_main -lallegro_primitives -lallegro_image -lallegro_font -lallegro_ttf -lallegro_audio -lallegro_acodec
+```
+
+## Ejecución
+
+```powershell
+.\Estacion_Espacial.exe
+```
 
 ## Integrantes
 
-| Integrante | Responsabilidades |
-|---|---|
-| Alexandra | Mapa, navegación y estados. |
-| Gael | Interfaz gráfica, personajes, misiones y emergencias. |
-| Hosanna | Jugador, recursos, objetos e inventario. |
+- Gael Eduardo Hernández Alencastro.
+- Nathali Alexandra Casarrubias Guerrero.
+- Hosanna Limón Magdaleno.
 
-## Compilación y ejecución
+## Repositorio
 
-El proyecto utiliza **Allegro 5** y requiere tener configurado el compilador de C++ y las bibliotecas correspondientes.
-
-Las instrucciones exactas de compilación y ejecución se actualizarán de acuerdo con la configuración definitiva del proyecto.
-
-## 📂 Repositorio
-
-[Ver repositorio en GitHub] https://github.com/gaeelale/Estacion_Espacial.git
+https://github.com/gaeelale/Estacion_Espacial
 
 ---
 
-<p align = "center">
-    🚀 <strong>Estación Espacial en Crisis</strong><br>
-    <em>Estructuras de Datos II · Agosto-Diciembre 2026</em>
-</p>
+GALAXY ESCAPE — Proyecto Integrador 2026
