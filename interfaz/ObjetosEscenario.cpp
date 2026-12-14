@@ -175,11 +175,19 @@ bool ObjetosEscenario::recoger(Jugador& jugador)
     return false;
 }
 
-void ObjetosEscenario::reiniciar()
+void ObjetosEscenario::reiniciar(const vector<Mision>& misiones)
 {
     for (int i = 0; i < CANTIDAD; i++)
     {
-        objetos[i].recogido = false;
+        bool necesario = (objetos[i].identificador == 4);
+
+        for (const Mision& m : misiones)
+        {
+            if (m.requiereObjeto(objetos[i].identificador))
+                necesario = true;
+        }
+
+        objetos[i].recogido = !necesario;
     }
 }
 
